@@ -112,6 +112,8 @@ export function DuelResultView({
                     <span aria-label={copy.score} className="shrink-0 type-numeric text-[24px] text-primary">
                       {score.toLocaleString(INTL_LOCALE[locale])}
                     </span>
+                  ) : duel.unscored && text ? (
+                    <span className="shrink-0 type-label text-secondary">{copy.noScore}</span>
                   ) : null}
                 </div>
                 {text ? (

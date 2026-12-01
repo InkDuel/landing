@@ -121,6 +121,8 @@ export type DuelDetail = {
   storyB: string;
   scoreA: number | null;
   scoreB: number | null;
+  /** Nobody evaluated the duel: there is no score, which is not a 0. */
+  unscored: boolean;
   winnerId: string;
   reason: string;
   feedback: string;
@@ -140,7 +142,8 @@ function storyMarcas(value: unknown): DuelStoryMarcas | null {
 }
 export function parseDuelDetail(value: unknown): DuelDetail {
   const d = record(value),
-    userA = player(d.userA);
+    userA = player(d.userA),
+    unscored = d.evaluationStatus === 'unavailable';
   if (!str(d.id) || !userA) throw new ApiError(200, 'parse');
   return {
     id: str(d.id),
@@ -150,8 +153,9 @@ export function parseDuelDetail(value: unknown): DuelDetail {
     userB: player(d.userB),
     storyA: str(record(d.storyA).text),
     storyB: str(record(d.storyB).text),
-    scoreA: number(d.scoreA),
-    scoreB: number(d.scoreB),
+    scoreA: unscored ? null : number(d.scoreA),
+    scoreB: unscored ? null : number(d.scoreB),
+    unscored,
     winnerId: str(d.winnerId),
     reason: str(d.reason),
     feedback: str(d.feedback),
