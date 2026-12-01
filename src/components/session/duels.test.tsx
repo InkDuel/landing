@@ -79,6 +79,28 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('A duel nobody evaluated', () => {
+  const raw = {
+    id: 'd',
+    userA: { id: 'me', username: 'Autor' },
+    userB: { id: 'rival', username: 'Rival' },
+    storyA: { text: 'Mi relato' },
+    storyB: { text: '' },
+    scoreA: 0,
+    scoreB: 0,
+    winnerId: 'me',
+  };
+  it('has no score, and only that status says so', () => {
+    expect(parseDuelDetail({ ...raw, evaluationStatus: 'unavailable' })).toMatchObject({ unscored: true, scoreA: null, scoreB: null });
+    expect(parseDuelDetail(raw)).toMatchObject({ unscored: false, scoreA: 0, scoreB: 0 });
+  });
+  it('says «Sin puntaje» once, next to the submitted story', () => {
+    render(<DuelResultView duel={parseDuelDetail({ ...raw, evaluationStatus: 'unavailable' })} locale="es" />);
+    expect(screen.getAllByText('Sin puntaje')).toHaveLength(1);
+    expect(screen.queryByLabelText('Puntuación')).toBeNull();
+  });
+});
+
 describe('Profile history and visibility', () => {
   it('expands a history row with the encoded detail link and server score', () => {
     render(<DuelHistoryRow duel={row} ownerId="me" privateDetail={false} own locale="es" />);
