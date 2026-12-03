@@ -14,7 +14,7 @@ const copies: Record<Locale, LegalCopy> = {
     intro:
       'Esta política explica qué datos podemos tratar cuando usas InkDuel, por qué los tratamos y qué opciones tienes sobre tu información.',
     lastUpdatedLabel: 'Última actualización',
-    lastUpdatedValue: '27 de noviembre de 2026',
+    lastUpdatedValue: '3 de diciembre de 2026',
     contactLabel: 'Contacto de privacidad',
     contactValue: CONTACT_EMAIL,
     sections: [
@@ -56,6 +56,7 @@ const copies: Record<Locale, LegalCopy> = {
           'Algunas funciones de InkDuel pueden utilizar procesos automatizados para analizar contenido, comparar relatos, calcular resultados de duelos, generar retroalimentación y mantener una experiencia justa y dinámica. Estos procesos se utilizan para operar el producto y ayudar a los usuarios a desarrollar sus habilidades de escritura.',
           'Los resultados de los duelos pueden generarse total o parcialmente mediante procesos automatizados. Estos resultados forman parte de la experiencia competitiva de InkDuel y no producen efectos legales sobre los usuarios.',
           'También podemos utilizar información de forma agregada o anonimizada para analizar el funcionamiento de InkDuel, mejorar la calidad de los duelos, detectar errores, prevenir abusos y desarrollar nuevas funcionalidades.',
+          'Para evaluar y mejorar la calidad de la retroalimentación automática, personal autorizado de InkDuel puede revisar ocasionalmente una muestra limitada de relatos junto con la retroalimentación generada para ellos. El material de revisión se mantiene bajo acceso restringido, no se publica ni se utiliza para entrenar modelos de inteligencia artificial, y se elimina al finalizar la revisión o en un plazo máximo de 14 días.',
         ],
         bullets: [
           'Crear y mantener tu cuenta.',
@@ -165,7 +166,7 @@ const copies: Record<Locale, LegalCopy> = {
     intro:
       'This policy explains what data we may process when you use InkDuel, why we process it, and what choices you have over your information.',
     lastUpdatedLabel: 'Last updated',
-    lastUpdatedValue: 'November 27, 2026',
+    lastUpdatedValue: 'December 3, 2026',
     contactLabel: 'Privacy contact',
     contactValue: CONTACT_EMAIL,
     sections: [
@@ -207,6 +208,7 @@ const copies: Record<Locale, LegalCopy> = {
           'Some InkDuel features may use automated processes to analyze content, compare stories, calculate duel outcomes, generate feedback, and maintain a fair and dynamic experience. These processes are used to operate the product and help users develop their writing skills.',
           'Duel results may be generated fully or partially through automated processes. These results are part of InkDuel’s competitive experience and do not produce legal effects on users.',
           'We may also use information in aggregated or anonymized form to analyze how InkDuel works, improve duel quality, detect errors, prevent abuse, and develop new features.',
+          'To evaluate and improve the quality of automated feedback, authorized InkDuel staff may occasionally review a limited sample of stories together with the feedback generated for them. Review material is kept under restricted access, is not published or used to train artificial intelligence models, and is deleted when the review ends or within 14 days at most.',
         ],
         bullets: [
           'Create and maintain your account.',
@@ -316,7 +318,7 @@ const copies: Record<Locale, LegalCopy> = {
     intro:
       'Esta politica explica quais dados podemos tratar quando voce usa o InkDuel, por que tratamos esses dados e quais escolhas voce tem sobre as suas informacoes.',
     lastUpdatedLabel: 'Ultima atualizacao',
-    lastUpdatedValue: '27 de novembro de 2026',
+    lastUpdatedValue: '3 de dezembro de 2026',
     contactLabel: 'Contato de privacidade',
     contactValue: CONTACT_EMAIL,
     sections: [
@@ -358,6 +360,7 @@ const copies: Record<Locale, LegalCopy> = {
           'Algumas funcoes do InkDuel podem usar processos automatizados para analisar conteudo, comparar historias, calcular resultados de duelos, gerar feedback e manter uma experiencia justa e dinamica. Esses processos sao usados para operar o produto e ajudar usuarios a desenvolver suas habilidades de escrita.',
           'Os resultados dos duelos podem ser gerados total ou parcialmente por processos automatizados. Esses resultados fazem parte da experiencia competitiva do InkDuel e nao produzem efeitos legais sobre os usuarios.',
           'Tambem podemos usar informacoes de forma agregada ou anonimizada para analisar como o InkDuel funciona, melhorar a qualidade dos duelos, detectar erros, prevenir abusos e desenvolver novas funcionalidades.',
+          'Para avaliar e melhorar a qualidade do feedback automatico, pessoal autorizado do InkDuel pode revisar ocasionalmente uma amostra limitada de historias junto com o feedback gerado para elas. O material de revisao e mantido sob acesso restrito, nao e publicado nem usado para treinar modelos de inteligencia artificial, e e excluido ao final da revisao ou em um prazo maximo de 14 dias.',
         ],
         bullets: [
           'Criar e manter sua conta.',
