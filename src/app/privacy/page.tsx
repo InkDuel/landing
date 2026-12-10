@@ -14,7 +14,7 @@ const copies: Record<Locale, LegalCopy> = {
     intro:
       'Esta política explica qué datos podemos tratar cuando usas InkDuel, por qué los tratamos y qué opciones tienes sobre tu información.',
     lastUpdatedLabel: 'Última actualización',
-    lastUpdatedValue: '3 de diciembre de 2026',
+    lastUpdatedValue: '10 de diciembre de 2026',
     contactLabel: 'Contacto de privacidad',
     contactValue: CONTACT_EMAIL,
     sections: [
@@ -66,6 +66,7 @@ const copies: Record<Locale, LegalCopy> = {
           'Generar evaluaciones, recomendaciones y resultados dentro de la experiencia de InkDuel.',
           'Prevenir fraude, abuso, accesos no autorizados y otros usos indebidos.',
           'Utilizar herramientas de analítica básica, monitoreo de errores y rendimiento para entender cómo se usan la app y el sitio web (ver la sección 5), detectar fallos técnicos y mejorar la estabilidad del servicio.',
+          'Medir si nuestros anuncios de la app en Instagram y Facebook consiguen instalaciones y nuevos jugadores (ver la sección 7).',
         ],
       },
       {
@@ -105,6 +106,7 @@ const copies: Record<Locale, LegalCopy> = {
         bullets: [
           'Con proveedores de infraestructura y autenticación que nos ayudan a operar InkDuel, como Firebase, Google Cloud y proveedores de inicio de sesión.',
           'Con proveedores que intervienen en notificaciones, almacenamiento seguro, analítica básica, monitoreo de errores, rendimiento o soporte técnico.',
+          'Con Meta Platforms, para medir nuestros anuncios de la app en Instagram y Facebook. La app móvil incluye el SDK de Meta, que le envía la instalación y la apertura de la app, el registro de una cuenta nueva y los duelos completados, junto con el identificador de publicidad del dispositivo (cuando el sistema lo permite) y datos técnicos como el modelo, el sistema operativo y la dirección IP. No le enviamos tu nombre, tu correo, el identificador de tu cuenta ni nada de lo que escribes. Puedes restablecer o eliminar el identificador de publicidad desde los ajustes de tu teléfono.',
           'Con proveedores externos de procesamiento automatizado, cuando sea necesario para operar funciones del producto.',
           'Cuando exista una obligación legal, un requerimiento válido de autoridad o una necesidad razonable de proteger derechos, seguridad y funcionamiento de InkDuel, de sus usuarios o de terceros.',
           'Como parte de una reorganización, fusión o transferencia del negocio, si eso llegara a ocurrir.',
@@ -166,7 +168,7 @@ const copies: Record<Locale, LegalCopy> = {
     intro:
       'This policy explains what data we may process when you use InkDuel, why we process it, and what choices you have over your information.',
     lastUpdatedLabel: 'Last updated',
-    lastUpdatedValue: 'December 3, 2026',
+    lastUpdatedValue: 'December 10, 2026',
     contactLabel: 'Privacy contact',
     contactValue: CONTACT_EMAIL,
     sections: [
@@ -218,6 +220,7 @@ const copies: Record<Locale, LegalCopy> = {
           'Generate evaluations, recommendations, and results within the InkDuel experience.',
           'Prevent fraud, abuse, unauthorized access, and other misuse.',
           'Use basic analytics, error monitoring, and performance tools to understand how the app and the website are used (see section 5), detect technical issues, and improve service stability.',
+          'Measure whether our app ads on Instagram and Facebook bring installs and new players (see section 7).',
         ],
       },
       {
@@ -257,6 +260,7 @@ const copies: Record<Locale, LegalCopy> = {
         bullets: [
           'With infrastructure and authentication providers that help us operate InkDuel, such as Firebase, Google Cloud, and sign-in providers.',
           'With providers involved in notifications, secure storage, basic analytics, error monitoring, performance, or technical support.',
+          'With Meta Platforms, to measure our app ads on Instagram and Facebook. The mobile app includes the Meta SDK, which sends Meta the app install and app opens, new account sign-ups, and completed duels, together with the device advertising identifier (when the system allows it) and technical data such as device model, operating system, and IP address. We do not send your name, your email, your account identifier, or anything you write. You can reset or delete the advertising identifier in your phone settings.',
           'With external automated processing providers when necessary to operate product features.',
           'When required by law, a valid authority request, or a reasonable need to protect the rights, safety, or operation of InkDuel, its users, or third parties.',
           'As part of a reorganization, merger, or transfer of the business, if that ever occurs.',
@@ -318,7 +322,7 @@ const copies: Record<Locale, LegalCopy> = {
     intro:
       'Esta politica explica quais dados podemos tratar quando voce usa o InkDuel, por que tratamos esses dados e quais escolhas voce tem sobre as suas informacoes.',
     lastUpdatedLabel: 'Ultima atualizacao',
-    lastUpdatedValue: '3 de dezembro de 2026',
+    lastUpdatedValue: '10 de dezembro de 2026',
     contactLabel: 'Contato de privacidade',
     contactValue: CONTACT_EMAIL,
     sections: [
@@ -370,6 +374,7 @@ const copies: Record<Locale, LegalCopy> = {
           'Gerar avaliacoes, recomendacoes e resultados dentro da experiencia do InkDuel.',
           'Prevenir fraude, abuso, acesso nao autorizado e outros usos indevidos.',
           'Usar ferramentas de analise basica, monitoramento de erros e desempenho para entender o uso do app e do site (ver a secao 5), detectar falhas tecnicas e melhorar a estabilidade do servico.',
+          'Medir se os nossos anuncios do app no Instagram e no Facebook geram instalacoes e novos jogadores (ver a secao 7).',
         ],
       },
       {
@@ -409,6 +414,7 @@ const copies: Record<Locale, LegalCopy> = {
         bullets: [
           'Com fornecedores de infraestrutura e autenticacao que ajudam a operar o InkDuel, como Firebase, Google Cloud e provedores de login.',
           'Com fornecedores envolvidos em notificacoes, armazenamento seguro, analise basica, monitoramento de erros, desempenho ou suporte tecnico.',
+          'Com a Meta Platforms, para medir os nossos anuncios do app no Instagram e no Facebook. O app movel inclui o SDK da Meta, que envia a ela a instalacao e a abertura do app, o cadastro de uma conta nova e os duelos concluidos, junto com o identificador de publicidade do dispositivo (quando o sistema permite) e dados tecnicos como modelo, sistema operacional e endereco IP. Nao enviamos o seu nome, o seu e-mail, o identificador da sua conta nem nada do que voce escreve. Voce pode redefinir ou excluir o identificador de publicidade nas configuracoes do seu celular.',
           'Com fornecedores externos de processamento automatizado, quando necessario para operar funcionalidades do produto.',
           'Quando houver exigencia legal, solicitacao valida de autoridade ou necessidade razoavel de proteger direitos, seguranca ou funcionamento do InkDuel, de seus usuarios ou de terceiros.',
           'Como parte de uma reorganizacao, fusao ou transferencia do negocio, caso isso venha a acontecer.',
