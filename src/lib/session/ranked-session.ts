@@ -562,8 +562,15 @@ export class RankedSession {
         this.patch(saved.type === 'draft' ? { phase: 'queued', draft: null, story: '' } : { phase: 'pending' });
     } else void this.recover();
   };
+  /**
+   * Another writer saved a different game since this tab last adopted storage.
+   * A mismatch this tab already saw is not a change: after prepare (or any
+   * recovery onto a new game) storage keeps the previous game until the editor
+   * saves, and treating that as new re-ran recovery on every 1 s tick.
+   */
   private checkpointChanged() {
     const saved = this.read();
+    if (JSON.stringify(saved) === this.savedCheckpoint) return false;
     return saved && this.checkpoint && (saved.id !== this.checkpoint.id || saved.type !== this.checkpoint.type);
   }
   async tick(now = Date.now()) {

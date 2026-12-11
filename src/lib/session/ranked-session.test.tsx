@@ -263,6 +263,39 @@ describe('Ranked session recovery and timing', () => {
     expect(session.getSnapshot().draft?.writingEndsAt).toBe(endsAt);
     expect(session.getSnapshot().phase).toBe('writing');
   });
+  // Production 2026-12-11: after prepare, storage still held the waiting duel,
+  // so every 1 s tick saw a "changed" checkpoint and re-ran recovery
+  // (/pending + /active-draft each second) until the writer typed.
+  it('polls a prepared draft every five seconds instead of recovering every tick', async () => {
+    const a = api();
+    const session = runtime(a);
+    await flush();
+    session.configureAsync(true);
+    await session.begin();
+    await vi.advanceTimersByTimeAsync(6000);
+    a.activeDraft.mockResolvedValue(draft);
+    await session.prepare();
+    a.pending.mockClear();
+    a.activeDraft.mockClear();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(a.pending).not.toHaveBeenCalled();
+    expect(a.activeDraft.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(session.getSnapshot().phase).toBe('writing');
+  });
+  it('does not re-run recovery every tick when storage keeps a checkpoint it already adopted', async () => {
+    const a = api();
+    a.activeDraft.mockResolvedValue(draft);
+    // Storage holds another game the server no longer reports; recovery reads
+    // the live draft and never writes (observers are not writers).
+    localStorage.setItem('inkduel-ranked:me', JSON.stringify({ id: 'old-duel', type: 'duel', story: '' }));
+    a.status.mockResolvedValue({ ...waiting, id: 'old-duel', state: 'cancelled' });
+    const session = runtime(a);
+    await flush();
+    expect(session.getSnapshot().draft?.id).toBe(draft.id);
+    a.pending.mockClear();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(a.pending).not.toHaveBeenCalled();
+  });
   it('resynchronizes when cancellation loses the race to a live opponent', async () => {
     const a = api();
     const session = runtime(a);
