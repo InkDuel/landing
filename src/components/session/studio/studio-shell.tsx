@@ -20,6 +20,8 @@ import { newClientId, worksApi } from '@/lib/session/works';
 import { useSessionLocale } from '../session-root';
 import { TitleDialog } from '../work-manage';
 import { myWorksHref, workManageHref } from '../works-parts';
+import { useCompact, useVisualViewport } from './compact';
+import { CompactHeader, CompactTabBar } from './compact-shell';
 import { PlanArea } from './plan-area';
 import { ProgressArea } from './progress-area';
 import { PublishArea } from './publish-area';
@@ -220,6 +222,25 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
   const rawArea = params.get('area');
   const area: StudioArea = isStudioArea(rawArea) ? rawArea : 'write';
   const docParam = params.get('doc');
+  const compact = useCompact();
+  useVisualViewport(compact);
+  // On a phone the open chapter takes the whole screen: no header, no tabs.
+  const pageOpen = compact && area === 'write' && docParam !== null;
+  // Whether the page was opened from the chapters: leaving it goes back
+  // instead of piling up another entry in the history.
+  const openedFromWork = useRef(false);
+  const openAtEnd = useRef(false);
+
+  // «Seguir escribiendo» follows the chapter that is open now, not the one
+  // the server remembered when the overview was loaded.
+  useEffect(() => {
+    if (area !== 'write' || !docParam || docParam === 'new') return;
+    setOverview((prev) =>
+      prev.settings.lastDraftId === docParam || !prev.manuscript.some((e) => e.id === docParam)
+        ? prev
+        : { ...prev, settings: { ...prev.settings, lastDraftId: docParam } },
+    );
+  }, [area, docParam]);
 
   useEffect(() => {
     studioAnalytics.opened(workId, initial.work.originType);
@@ -235,11 +256,17 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
       }
       const doc = docId === undefined ? (nextArea === 'write' ? docParam : null) : docId;
       const href = studioHref(workId, { area: nextArea, doc, ...extra });
-      if (nextArea === area) router.replace(href, { scroll: false });
+      const enters = compact && nextArea === 'write' && doc !== null && !(area === 'write' && docParam !== null);
+      const leaves = compact && nextArea === 'write' && doc === null && area === 'write' && docParam !== null;
+      if (enters) openedFromWork.current = area === 'write';
+      if (leaves && openedFromWork.current) {
+        openedFromWork.current = false;
+        router.back();
+      } else if (nextArea === area && !enters) router.replace(href, { scroll: false });
       else router.push(href);
       return true;
     },
-    [workId, area, docParam, router, copy.shell.cannotLeave],
+    [workId, area, docParam, compact, router, copy.shell.cannotLeave],
   );
 
   const refresh = useCallback(async () => {
@@ -306,6 +333,8 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
       store,
       area,
       docId: docParam === 'new' ? null : docParam,
+      compact,
+      opening: docParam === 'new',
       goTo: (next, docId, extra) => go(next, docId, extra),
       refresh,
       applyDraft,
@@ -313,7 +342,15 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
         editorRef.current = handle;
       },
       editor: () => editorRef.current,
-      openEntry: (entry) => go('write', entry.id),
+      openEntry: (entry, options) => {
+        openAtEnd.current = options?.atEnd ?? false;
+        return go('write', entry.id);
+      },
+      takeOpenAtEnd: () => {
+        const atEnd = openAtEnd.current;
+        openAtEnd.current = false;
+        return atEnd;
+      },
       createChapter: async (input) => {
         const { open = true, id: pinned, ...rest } = input ?? {};
         const id = await createChapter(rest, pinned ?? newClientId());
@@ -322,7 +359,7 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
       },
       toast: setToast,
     }),
-    [workId, uid, locale, overview, store, area, docParam, go, refresh, applyDraft, createChapter],
+    [workId, uid, locale, overview, store, area, docParam, compact, go, refresh, applyDraft, createChapter],
   );
 
   const work = overview.work;
@@ -366,91 +403,98 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
   return (
     <StudioProvider value={value}>
       <div className="studio-shell flex flex-col pt-1" data-area={area}>
-        <header className="studio-chrome flex flex-col gap-3 pb-3">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Link
-              href={myWorksHref()}
-              className="ink-focus ink-dim -ml-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 type-button-sm text-secondary no-underline"
-            >
-              <ChevronLeftIcon size={20} />
-              {copy.shell.breadcrumbWorks}
-            </Link>
-            <span aria-hidden="true" className="text-tertiary">
-              /
-            </span>
-            <Kicker as="span" className={work.isGalleryEligible ? 'text-success' : undefined}>
-              {kicker}
-            </Kicker>
-            {work.isGalleryEligible ? (
+        {compact ? (
+          pageOpen ? null : (
+            <CompactHeader work={work} area={area} status={kicker} onEditTitle={() => setEditingTitle(true)} />
+          )
+        ) : (
+          <header className="studio-chrome flex flex-col gap-3 pb-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Link
-                href={`/work/${encodeURIComponent(workId)}`}
-                className="ink-focus ink-dim ml-auto inline-flex min-h-11 items-center gap-1 rounded-control px-2 type-button-sm text-blue no-underline"
+                href={myWorksHref()}
+                className="ink-focus ink-dim -ml-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 type-button-sm text-secondary no-underline"
               >
-                {copy.shell.viewWork}
-                <ArrowUpRightIcon size={16} />
+                <ChevronLeftIcon size={20} />
+                {copy.shell.breadcrumbWorks}
               </Link>
-            ) : null}
-          </div>
-          {/* The title is the edit control: click it (or its pencil) to rename. */}
-          <h1 className="m-0 min-w-0">
-            <button
-              type="button"
-              onClick={() => setEditingTitle(true)}
-              aria-label={hasTitle ? `${copy.shell.editTitle}: ${work.title}` : copy.shell.addTitle}
-              className="ink-focus group -mx-1 inline-flex max-w-full items-center gap-2 rounded-control px-1 text-left"
-            >
-              <span
-                className={cx(
-                  'min-w-0 font-literary text-[26px] leading-[1.15] font-bold break-words sm:text-[30px]',
-                  hasTitle ? 'text-primary' : 'text-placeholder italic',
-                )}
-              >
-                {hasTitle ? work.title : copy.shell.addTitle}
+              <span aria-hidden="true" className="text-tertiary">
+                /
               </span>
-              <span
-                aria-hidden="true"
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-tertiary group-hover:bg-sunken group-hover:text-primary"
+              <Kicker as="span" className={work.isGalleryEligible ? 'text-success' : undefined}>
+                {kicker}
+              </Kicker>
+              {work.isGalleryEligible ? (
+                <Link
+                  href={`/work/${encodeURIComponent(workId)}`}
+                  className="ink-focus ink-dim ml-auto inline-flex min-h-11 items-center gap-1 rounded-control px-2 type-button-sm text-blue no-underline"
+                >
+                  {copy.shell.viewWork}
+                  <ArrowUpRightIcon size={16} />
+                </Link>
+              ) : null}
+            </div>
+            {/* The title is the edit control: click it (or its pencil) to rename. */}
+            <h1 className="m-0 min-w-0">
+              <button
+                type="button"
+                onClick={() => setEditingTitle(true)}
+                aria-label={hasTitle ? `${copy.shell.editTitle}: ${work.title}` : copy.shell.addTitle}
+                className="ink-focus group -mx-1 inline-flex max-w-full items-center gap-2 rounded-control px-1 text-left"
               >
-                <PencilIcon size={16} />
-              </span>
-            </button>
-          </h1>
-          <nav aria-label={copy.areas.label} className="-mx-1 flex gap-1 overflow-x-auto border-b border-divider">
-            {STUDIO_AREAS.map((a) => (
-              <Link
-                key={a}
-                href={studioHref(workId, { area: a, doc: a === 'write' ? docParam : undefined })}
-                aria-current={a === area ? 'page' : undefined}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-                  event.preventDefault();
-                  void go(a, a === 'write' ? (editorRef.current?.draftId ?? docParam) : undefined);
-                }}
-                className={cx(
-                  'ink-focus relative inline-flex min-h-11 shrink-0 items-center px-3 type-button-sm no-underline',
-                  a === area ? 'text-primary' : 'text-secondary hover:text-primary',
-                )}
+                <span
+                  className={cx(
+                    'min-w-0 font-literary text-[26px] leading-[1.15] font-bold break-words sm:text-[30px]',
+                    hasTitle ? 'text-primary' : 'text-placeholder italic',
+                  )}
+                >
+                  {hasTitle ? work.title : copy.shell.addTitle}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-tertiary group-hover:bg-sunken group-hover:text-primary"
+                >
+                  <PencilIcon size={16} />
+                </span>
+              </button>
+            </h1>
+            <nav aria-label={copy.areas.label} className="-mx-1 flex gap-1 overflow-x-auto border-b border-divider">
+              {STUDIO_AREAS.map((a) => (
+                <Link
+                  key={a}
+                  href={studioHref(workId, { area: a, doc: a === 'write' ? docParam : undefined })}
+                  aria-current={a === area ? 'page' : undefined}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                    event.preventDefault();
+                    void go(a, a === 'write' ? (editorRef.current?.draftId ?? docParam) : undefined);
+                  }}
+                  className={cx(
+                    'ink-focus relative inline-flex min-h-11 shrink-0 items-center px-3 type-button-sm no-underline',
+                    a === area ? 'text-primary' : 'text-secondary hover:text-primary',
+                  )}
+                >
+                  <span className={a === area ? 'ink-highlight' : undefined}>{copy.areas[a]}</span>
+                  {a === area ? <span aria-hidden="true" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-[var(--ink-brand-ink)]" /> : null}
+                </Link>
+              ))}
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                aria-keyshortcuts="Meta+K Control+K"
+                className="ink-focus ink-dim ml-auto hidden min-h-11 shrink-0 items-center gap-2 rounded-control px-3 type-caption text-secondary sm:inline-flex"
               >
-                <span className={a === area ? 'ink-highlight' : undefined}>{copy.areas[a]}</span>
-                {a === area ? <span aria-hidden="true" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-[var(--ink-brand-ink)]" /> : null}
-              </Link>
-            ))}
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              aria-keyshortcuts="Meta+K Control+K"
-              className="ink-focus ink-dim ml-auto hidden min-h-11 shrink-0 items-center gap-2 rounded-control px-3 type-caption text-secondary sm:inline-flex"
-            >
-              {copy.shell.commandPalette}
-              <kbd className="rounded-chip border-quiet border-default px-1.5 font-ui text-[11px]">⌘K</kbd>
-            </button>
-          </nav>
-        </header>
+                {copy.shell.commandPalette}
+                <kbd className="rounded-chip border-quiet border-default px-1.5 font-ui text-[11px]">⌘K</kbd>
+              </button>
+            </nav>
+          </header>
+        )}
 
         {work.moderationState !== 'active' ? (
           <InkInlineBanner tone="notice" className="mb-4" title={copy.shell.hiddenTitle} detail={copy.shell.hiddenBody} />
         ) : null}
-        {!tipsHidden && area === 'write' ? (
+        {/* The tips are about the desktop workspace; on a phone the first screen says it by itself. */}
+        {!tipsHidden && !compact && area === 'write' ? (
           <aside aria-label={copy.shell.tipsTitle} className="studio-chrome mb-4 flex items-start gap-3 rounded-card border-quiet border-divider bg-surface p-4">
             <div className="min-w-0 flex-1">
               <p className="type-body-strong text-[15px] text-primary">{copy.shell.tipsTitle}</p>
@@ -478,6 +522,8 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
           {area === 'progress' ? <ProgressArea /> : null}
           {area === 'publish' ? <PublishArea /> : null}
         </div>
+
+        {compact && !pageOpen ? <CompactTabBar area={area} onArea={(a) => void go(a, null)} /> : null}
 
         <TitleDialog open={editingTitle} initial={work.title} onClose={() => setEditingTitle(false)} onSave={saveTitle} />
         <CommandPalette

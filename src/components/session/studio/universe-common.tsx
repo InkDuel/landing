@@ -206,7 +206,7 @@ export function EntityCard({
         data-entity-id={id}
         onClick={() => onOpen(id)}
         className={cx(
-          'ink-focus flex h-full w-full flex-col items-start gap-2 rounded-card border-quiet border-divider bg-surface p-4 text-left',
+          'ink-focus flex h-full w-full flex-col items-start gap-2 rounded-card border-quiet border-divider bg-surface p-4 text-left max-md:gap-1.5 max-md:py-3.5',
           'hover:border-outline',
         )}
       >

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 
+import { ChevronDownIcon } from '@/components/ink/icons';
 import { InkInlineBanner } from '@/components/ink/ink-inline-banner';
 import { InkSkeleton, InkTextAction } from '@/components/ink/ink-states';
 import { INTL_LOCALE } from '@/lib/i18n';
@@ -126,17 +127,18 @@ export function ProgressArea() {
         </section>
       ) : null}
 
-      <section aria-labelledby="progress-rules-title" className="flex flex-col gap-2">
-        <h3 id="progress-rules-title" className="type-label text-secondary">
+      <details className="group">
+        <summary className="ink-focus ink-dim inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-control type-button-sm text-[14px] text-secondary [&::-webkit-details-marker]:hidden">
           {copy.rules.title}
-        </h3>
+          <ChevronDownIcon size={16} className="transition-transform group-open:rotate-180" />
+        </summary>
         <ul className="m-0 flex list-disc flex-col gap-1 pl-5 type-body-sm text-secondary">
           <li>{copy.rules.saved}</li>
           <li>{copy.rules.imports}</li>
           <li>{copy.rules.activeDay(fmt(data?.activeDayMinChars ?? 20))}</li>
           <li>{copy.rules.timezone(overview.settings.timezone || localTimezone())}</li>
         </ul>
-      </section>
+      </details>
     </div>
   );
 }

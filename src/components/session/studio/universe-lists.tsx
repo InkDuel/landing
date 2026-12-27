@@ -7,8 +7,10 @@ import { InkButton } from '@/components/ink/ink-button';
 import { InkEmptyState, InkTextAction } from '@/components/ink/ink-states';
 import { INTL_LOCALE } from '@/lib/i18n';
 import type { CharacterFields, Entity, NoteFields, PlaceFields } from '@/lib/session/studio/models';
+import { STUDIO_COPY } from '@/lib/session/studio/studio-copy';
 import { useStudioCollection } from '@/lib/session/studio/studio-store';
 
+import { compactAddClass, useCompactFilters } from './compact-filters';
 import { useStudio } from './studio-context';
 import { StudioInput, StudioSelect } from './studio-ui';
 import { CharacterSheet } from './universe-character-sheet';
@@ -41,12 +43,15 @@ function ListHeader({
   onAdd,
   atCap,
   capMessage,
+  filterButton,
 }: {
   countText: string;
   addLabel: string;
   onAdd: () => void;
   atCap: boolean;
   capMessage: string;
+  /** On a phone, what opens the search and the filters. */
+  filterButton?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -54,9 +59,12 @@ function ListHeader({
         <p role="status" aria-live="polite" className="min-h-5 type-caption text-secondary">
           {countText}
         </p>
-        <InkButton fullWidth={false} disabled={atCap} leading={<PlusIcon size={20} />} onClick={onAdd}>
-          {addLabel}
-        </InkButton>
+        <div className="flex items-center gap-2 max-md:ml-auto">
+          {filterButton}
+          <InkButton fullWidth={false} disabled={atCap} leading={<PlusIcon size={20} />} onClick={onAdd} className={compactAddClass}>
+            {addLabel}
+          </InkButton>
+        </div>
       </div>
       {atCap ? <p className="type-caption text-secondary">{capMessage}</p> : null}
     </div>
@@ -156,6 +164,7 @@ export function CharactersTab() {
     return sortEntities(items, sort, locale, (e) => e.fields.name);
   }, [state.items, query, role, tag, sort, locale]);
   const countText = useCountText(visible.length, state.items.length, filtered, state.status === 'ready', c);
+  const filters = useCompactFilters(filtered, STUDIO_COPY[locale].compact.filter);
   const clear = () => {
     setQuery('');
     setRole('all');
@@ -180,37 +189,40 @@ export function CharactersTab() {
         onAdd={() => route.go({ item: NEW_ITEM })}
         atCap={state.items.length >= ENTITY_CAPS.characters}
         capMessage={c.capReached(String(ENTITY_CAPS.characters))}
+        filterButton={state.items.length > 0 ? filters.button : null}
       />
       <CollectionGate status={state.status} itemCount={state.items.length} errorTitle={c.loadError} onRetry={() => void store.reload('characters')}>
         {state.items.length === 0 ? (
           <InkEmptyState title={c.emptyTitle} message={c.emptyMessage} />
         ) : (
           <>
-            <ListToolbar searchLabel={c.searchLabel} searchPlaceholder={c.searchPlaceholder} query={query} onQuery={setQuery} sort={sort} onSort={setSort}>
-              <StudioSelect<RoleFilter>
-                label={c.roleLabel}
-                value={role}
-                onChange={setRole}
-                className={filterClass}
-                options={[
-                  { value: 'all', label: copy.common.filterAll },
-                  { value: 'none', label: c.roleNone },
-                  { value: 'protagonist', label: c.roles.protagonist },
-                  { value: 'antagonist', label: c.roles.antagonist },
-                  { value: 'secondary', label: c.roles.secondary },
-                  { value: 'other', label: c.roles.other },
-                ]}
-              />
-              {tags.length > 0 ? (
-                <StudioSelect
-                  label={copy.common.tagLabel}
-                  value={tag}
-                  onChange={setTag}
+            {filters.shown ? (
+              <ListToolbar searchLabel={c.searchLabel} searchPlaceholder={c.searchPlaceholder} query={query} onQuery={setQuery} sort={sort} onSort={setSort}>
+                <StudioSelect<RoleFilter>
+                  label={c.roleLabel}
+                  value={role}
+                  onChange={setRole}
                   className={filterClass}
-                  options={[{ value: 'all', label: copy.common.filterAll }, ...tags.map((t) => ({ value: t, label: t }))]}
+                  options={[
+                    { value: 'all', label: copy.common.filterAll },
+                    { value: 'none', label: c.roleNone },
+                    { value: 'protagonist', label: c.roles.protagonist },
+                    { value: 'antagonist', label: c.roles.antagonist },
+                    { value: 'secondary', label: c.roles.secondary },
+                    { value: 'other', label: c.roles.other },
+                  ]}
                 />
-              ) : null}
-            </ListToolbar>
+                {tags.length > 0 ? (
+                  <StudioSelect
+                    label={copy.common.tagLabel}
+                    value={tag}
+                    onChange={setTag}
+                    className={filterClass}
+                    options={[{ value: 'all', label: copy.common.filterAll }, ...tags.map((t) => ({ value: t, label: t }))]}
+                  />
+                ) : null}
+              </ListToolbar>
+            ) : null}
             {visible.length === 0 ? (
               <NoMatches message={c.noMatches} onClear={clear} />
             ) : (
@@ -271,6 +283,7 @@ export function PlacesTab() {
     return sortEntities(items, sort, locale, (e) => e.fields.name);
   }, [state.items, query, importance, tag, sort, locale]);
   const countText = useCountText(visible.length, state.items.length, filtered, state.status === 'ready', c);
+  const filters = useCompactFilters(filtered, STUDIO_COPY[locale].compact.filter);
   const clear = () => {
     setQuery('');
     setImportance('all');
@@ -288,35 +301,38 @@ export function PlacesTab() {
         onAdd={() => route.go({ item: NEW_ITEM })}
         atCap={state.items.length >= ENTITY_CAPS.places}
         capMessage={c.capReached(String(ENTITY_CAPS.places))}
+        filterButton={state.items.length > 0 ? filters.button : null}
       />
       <CollectionGate status={state.status} itemCount={state.items.length} errorTitle={c.loadError} onRetry={() => void store.reload('places')}>
         {state.items.length === 0 ? (
           <InkEmptyState title={c.emptyTitle} message={c.emptyMessage} />
         ) : (
           <>
-            <ListToolbar searchLabel={c.searchLabel} searchPlaceholder={c.searchPlaceholder} query={query} onQuery={setQuery} sort={sort} onSort={setSort}>
-              <StudioSelect<ImportanceFilter>
-                label={c.importanceLabel}
-                value={importance}
-                onChange={setImportance}
-                className={filterClass}
-                options={[
-                  { value: 'all', label: copy.common.filterAll },
-                  { value: 'none', label: c.importanceNone },
-                  { value: 'major', label: c.importances.major },
-                  { value: 'minor', label: c.importances.minor },
-                ]}
-              />
-              {tags.length > 0 ? (
-                <StudioSelect
-                  label={copy.common.tagLabel}
-                  value={tag}
-                  onChange={setTag}
+            {filters.shown ? (
+              <ListToolbar searchLabel={c.searchLabel} searchPlaceholder={c.searchPlaceholder} query={query} onQuery={setQuery} sort={sort} onSort={setSort}>
+                <StudioSelect<ImportanceFilter>
+                  label={c.importanceLabel}
+                  value={importance}
+                  onChange={setImportance}
                   className={filterClass}
-                  options={[{ value: 'all', label: copy.common.filterAll }, ...tags.map((t) => ({ value: t, label: t }))]}
+                  options={[
+                    { value: 'all', label: copy.common.filterAll },
+                    { value: 'none', label: c.importanceNone },
+                    { value: 'major', label: c.importances.major },
+                    { value: 'minor', label: c.importances.minor },
+                  ]}
                 />
-              ) : null}
-            </ListToolbar>
+                {tags.length > 0 ? (
+                  <StudioSelect
+                    label={copy.common.tagLabel}
+                    value={tag}
+                    onChange={setTag}
+                    className={filterClass}
+                    options={[{ value: 'all', label: copy.common.filterAll }, ...tags.map((t) => ({ value: t, label: t }))]}
+                  />
+                ) : null}
+              </ListToolbar>
+            ) : null}
             {visible.length === 0 ? (
               <NoMatches message={c.noMatches} onClear={clear} />
             ) : (
@@ -379,6 +395,7 @@ export function NotesTab() {
     return sortEntities(items, sort, locale, (e) => e.fields.title);
   }, [lore, query, category, tag, sort, locale, c.categories]);
   const countText = useCountText(visible.length, lore.length, filtered, state.status === 'ready', c);
+  const filters = useCompactFilters(filtered, STUDIO_COPY[locale].compact.filter);
   const clear = () => {
     setQuery('');
     setCategory('all');
@@ -396,40 +413,43 @@ export function NotesTab() {
         onAdd={() => route.go({ item: NEW_ITEM })}
         atCap={state.items.length >= ENTITY_CAPS.notes}
         capMessage={c.capReached(String(ENTITY_CAPS.notes))}
+        filterButton={lore.length > 0 ? filters.button : null}
       />
       <CollectionGate status={state.status} itemCount={lore.length} errorTitle={c.loadError} onRetry={() => void store.reload('notes')}>
         {lore.length === 0 ? (
           <InkEmptyState title={c.emptyTitle} message={c.emptyMessage} />
         ) : (
           <>
-            <ListToolbar searchLabel={c.searchLabel} searchPlaceholder={c.searchPlaceholder} query={query} onQuery={setQuery} sort={sort} onSort={setSort}>
-              <StudioSelect<CategoryFilter>
-                label={c.categoryLabel}
-                value={category}
-                onChange={setCategory}
-                className={filterClass}
-                options={[
-                  { value: 'all', label: copy.common.filterAll },
-                  { value: 'none', label: c.categoryNone },
-                  { value: 'rule', label: c.categories.rule },
-                  { value: 'faction', label: c.categories.faction },
-                  { value: 'object', label: c.categories.object },
-                  { value: 'magic', label: c.categories.magic },
-                  { value: 'culture', label: c.categories.culture },
-                  { value: 'research', label: c.categories.research },
-                  { value: 'other', label: c.categories.other },
-                ]}
-              />
-              {tags.length > 0 ? (
-                <StudioSelect
-                  label={copy.common.tagLabel}
-                  value={tag}
-                  onChange={setTag}
+            {filters.shown ? (
+              <ListToolbar searchLabel={c.searchLabel} searchPlaceholder={c.searchPlaceholder} query={query} onQuery={setQuery} sort={sort} onSort={setSort}>
+                <StudioSelect<CategoryFilter>
+                  label={c.categoryLabel}
+                  value={category}
+                  onChange={setCategory}
                   className={filterClass}
-                  options={[{ value: 'all', label: copy.common.filterAll }, ...tags.map((t) => ({ value: t, label: t }))]}
+                  options={[
+                    { value: 'all', label: copy.common.filterAll },
+                    { value: 'none', label: c.categoryNone },
+                    { value: 'rule', label: c.categories.rule },
+                    { value: 'faction', label: c.categories.faction },
+                    { value: 'object', label: c.categories.object },
+                    { value: 'magic', label: c.categories.magic },
+                    { value: 'culture', label: c.categories.culture },
+                    { value: 'research', label: c.categories.research },
+                    { value: 'other', label: c.categories.other },
+                  ]}
                 />
-              ) : null}
-            </ListToolbar>
+                {tags.length > 0 ? (
+                  <StudioSelect
+                    label={copy.common.tagLabel}
+                    value={tag}
+                    onChange={setTag}
+                    className={filterClass}
+                    options={[{ value: 'all', label: copy.common.filterAll }, ...tags.map((t) => ({ value: t, label: t }))]}
+                  />
+                ) : null}
+              </ListToolbar>
+            ) : null}
             {visible.length === 0 ? (
               <NoMatches message={c.noMatches} onClear={clear} />
             ) : (

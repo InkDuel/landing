@@ -60,7 +60,12 @@ function SceneSummary({ scene, lookups, showStatus }: { scene: Entity<'scenes'>;
       ) : null}
       {f.synopsis ? <span className="line-clamp-2 block type-body-sm break-words text-secondary">{f.synopsis}</span> : null}
       {meta.length > 0 ? (
-        <span className="flex flex-col gap-0.5">
+        <span className="hidden w-full truncate type-caption text-tertiary compact:block">
+          {[...new Set([pov, ...names, place])].filter(Boolean).join(' · ')}
+        </span>
+      ) : null}
+      {meta.length > 0 ? (
+        <span className="flex flex-col gap-0.5 compact:hidden">
           {meta.map((line) => (
             <span key={line} className="block type-caption break-words text-secondary">
               {line}
@@ -72,8 +77,10 @@ function SceneSummary({ scene, lookups, showStatus }: { scene: Entity<'scenes'>;
   );
 }
 
-const handleClass = 'flex w-9 shrink-0 cursor-grab touch-none items-center justify-center text-tertiary active:cursor-grabbing';
-const bodyClass = 'ink-focus min-w-0 flex-1 rounded-card p-3 text-left';
+// Dragging is for a mouse: under a finger the browser scrolls instead, so on
+// a phone the arrows (list) and «Mover» (board) do the moving.
+const handleClass = 'compact:hidden flex w-9 shrink-0 cursor-grab touch-none items-center justify-center text-tertiary active:cursor-grabbing';
+const bodyClass = 'ink-focus min-w-0 flex-1 rounded-card p-3 text-left compact:pl-4';
 
 // ---- List ----
 
@@ -83,7 +90,7 @@ export function PlanList({ scenes, lookups, actions }: { scenes: Entity<'scenes'
   const { drag, handleProps, groupProps } = useSceneDrag(actions.drop);
   return (
     <div className="flex flex-col gap-2">
-      <p className="type-caption text-secondary">{copy.move.dragHint}</p>
+      <p className="type-caption text-secondary compact:hidden">{copy.move.dragHint}</p>
       <ol aria-label={copy.layout.listLabel} className="m-0 flex list-none flex-col gap-2 p-0" {...groupProps('list')}>
         {scenes.map((scene, index) => {
           const title = scene.fields.title || copy.untitled;
@@ -150,7 +157,7 @@ export function PlanBoard({
   const { drag, handleProps, groupProps } = useSceneDrag(actions.drop);
   return (
     <div className="flex flex-col gap-2">
-      <p className="type-caption text-secondary">{copy.move.dragHint}</p>
+      <p className="type-caption text-secondary compact:hidden">{copy.move.dragHint}</p>
       {/* A scrolling region must be reachable by keyboard. */}
       <div role="region" aria-label={copy.layout.boardLabel} tabIndex={0} className="ink-focus overflow-x-auto rounded-card pb-2">
         <div className="flex snap-x snap-mandatory gap-3 sm:snap-none">

@@ -8,9 +8,11 @@ import { InkChip } from '@/components/ink/ink-chip';
 import { InkEmptyState, InkTextAction } from '@/components/ink/ink-states';
 import { INTL_LOCALE } from '@/lib/i18n';
 import { type Entity, RELATION_TYPES, type RelationType } from '@/lib/session/studio/models';
+import { STUDIO_COPY } from '@/lib/session/studio/studio-copy';
 import { useStudioCollection } from '@/lib/session/studio/studio-store';
 
 import { RelationshipGraph } from './relationship-graph';
+import { compactAddClass, useCompactFilters } from './compact-filters';
 import { useStudio } from './studio-context';
 import { StudioConfirm, StudioIconButton, StudioInput, StudioSegmented, StudioSelect } from './studio-ui';
 import { CharacterSheet } from './universe-character-sheet';
@@ -81,6 +83,7 @@ export function RelationsTab() {
     [relations.items, nameById],
   );
   const filtered = query.trim() !== '' || type !== 'all';
+  const filters = useCompactFilters(filtered, STUDIO_COPY[locale].compact.filter);
   const visible = useMemo(() => {
     const items = live.filter((r) => {
       const f = r.fields;
@@ -155,7 +158,7 @@ export function RelationsTab() {
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 max-md:w-full max-md:justify-between">
             <StudioSegmented<RelationsView>
               label={c.viewLabel}
               hideLabel
@@ -171,9 +174,18 @@ export function RelationsTab() {
             </p>
           </div>
           {!needTwo ? (
-            <InkButton fullWidth={false} disabled={atCap || !ready} leading={<PlusIcon size={20} />} onClick={() => route.go({ item: NEW_ITEM })}>
-              {c.add}
-            </InkButton>
+            <div className="flex items-center gap-2 max-md:w-full max-md:justify-between">
+              {live.length > 0 ? filters.button : null}
+              <InkButton
+                fullWidth={false}
+                disabled={atCap || !ready}
+                leading={<PlusIcon size={20} />}
+                onClick={() => route.go({ item: NEW_ITEM })}
+                className={`${compactAddClass} max-md:ml-auto`}
+              >
+                {c.add}
+              </InkButton>
+            </div>
           ) : null}
         </div>
         {atCap ? <p className="type-caption text-secondary">{c.capReached(String(ENTITY_CAPS.relations))}</p> : null}
@@ -205,7 +217,7 @@ export function RelationsTab() {
         <InkEmptyState title={c.emptyTitle} message={c.emptyMessage} />
       ) : (
         <>
-          {live.length > 0 ? (
+          {live.length > 0 && filters.shown ? (
             <div className="flex flex-wrap items-end gap-3">
               <StudioInput
                 type="search"

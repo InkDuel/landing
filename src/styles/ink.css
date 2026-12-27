@@ -621,3 +621,32 @@
 [data-studio-focus] .session-chrome {
   display: none !important;
 }
+
+/*
+ * Studio on a phone (COMPACT_QUERY in studio/compact.tsx, keep both equal):
+ * narrow screens, and phones on their side.
+ */
+@custom-variant compact {
+  @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+    @slot;
+  }
+}
+
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  /* The workspace has its own way out: the site header steps aside. */
+  [data-studio-open] .session-chrome {
+    display: none !important;
+  }
+
+  /* An open page or sheet owns the screen; nothing behind it scrolls. */
+  html[data-studio-lock],
+  html[data-studio-lock] body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* iOS zooms the page in when a field under 16 px takes focus. */
+  .studio-shell :is(input, textarea, select).type-body-sm {
+    font-size: 16px;
+  }
+}

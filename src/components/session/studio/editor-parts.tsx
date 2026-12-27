@@ -70,11 +70,11 @@ export function SaveStatus({ view, className }: { view: SaveView; className?: st
         <span
           aria-hidden="true"
           className={cx(
-            'size-2 rounded-full',
+            'size-2 shrink-0 rounded-full',
             view.tone === 'danger' ? 'bg-[var(--ink-danger)]' : view.tone === 'warn' ? 'bg-[var(--ink-warning)]' : view.tone === 'ok' ? 'bg-[var(--ink-success)]' : 'bg-[var(--ink-border-default)]',
           )}
         />
-        {view.text}
+        <span className="truncate">{view.text}</span>
       </span>
       <span className="sr-only" role="status" aria-live="polite">
         {spoken}
@@ -139,14 +139,31 @@ function caretTop(textarea: HTMLTextAreaElement, index: number): number {
   return top;
 }
 
+/**
+ * Keeps the caret in sight on a phone, with one line of air below it: left to
+ * itself, Safari writes right against the bar on top of the keyboard.
+ */
+export function keepCaretVisible(textarea: HTMLTextAreaElement, scroller: HTMLElement) {
+  if (document.activeElement !== textarea) return;
+  const line = parseFloat(window.getComputedStyle(textarea).lineHeight) || 32;
+  const top = textarea.getBoundingClientRect().top - scroller.getBoundingClientRect().top + caretTop(textarea, textarea.selectionEnd);
+  if (top < 0) scroller.scrollTop += top - line;
+  else if (top + line * 2 > scroller.clientHeight) scroller.scrollTop += top + line * 2 - scroller.clientHeight;
+}
+
 /** Selects a range and scrolls it into view (page or textarea scroll). */
 export function revealRange(textarea: HTMLTextAreaElement, start: number, end: number) {
   textarea.focus({ preventScroll: true });
   textarea.setSelectionRange(start, end);
   const top = caretTop(textarea, start);
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const scroller = textarea.closest<HTMLElement>('[data-studio-scroller]');
   if (textarea.scrollHeight > textarea.clientHeight + 4) {
     textarea.scrollTop = Math.max(0, top - textarea.clientHeight / 3);
+  } else if (scroller) {
+    // On a phone the page scrolls inside its own frame, above the keyboard.
+    const y = textarea.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop + top - scroller.clientHeight / 3;
+    scroller.scrollTo({ top: Math.max(0, y), behavior: reduced ? 'auto' : 'smooth' });
   } else {
     const y = textarea.getBoundingClientRect().top + window.scrollY + top - window.innerHeight / 3;
     window.scrollTo({ top: Math.max(0, y), behavior: reduced ? 'auto' : 'smooth' });
@@ -298,7 +315,8 @@ export function AppearancePopover({
           className={cx(
             'z-30 flex flex-col gap-4 overflow-y-auto rounded-card border-brand border-outline bg-elevated p-4 ink-shadow-lift-sm',
             // Under the button on wide screens; a bottom panel on phones.
-            'fixed inset-x-4 bottom-4 max-h-[70dvh] sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-auto sm:mt-1 sm:max-h-[min(560px,calc(100dvh-180px))] sm:w-[320px]',
+            'max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(var(--vv-bottom,0px)+60px)] max-md:max-h-[calc(var(--vv-height,100dvh)-140px)]',
+            'md:absolute md:right-0 md:mt-1 md:w-[320px] md:max-h-[min(560px,calc(100dvh-180px))] compact:md:bottom-full compact:md:mb-1 compact:md:max-h-[calc(var(--vv-height,100dvh)-130px)]',
           )}
         >
           <div className="flex flex-col gap-1.5">
@@ -331,7 +349,8 @@ export function AppearancePopover({
             ]}
           />
           <StudioSegmented label={p.lineHeight} value={String(prefs.line)} onChange={(v) => onChange({ line: Number(v) as EditorPrefs['line'] })} options={idx(p.lineHeights)} />
-          <StudioSegmented label={p.width} value={String(prefs.width)} onChange={(v) => onChange({ width: Number(v) as EditorPrefs['width'] })} options={idx(p.widths)} />
+          {/* On a phone the text is as wide as the screen. */}
+          <StudioSegmented className="compact:hidden" label={p.width} value={String(prefs.width)} onChange={(v) => onChange({ width: Number(v) as EditorPrefs['width'] })} options={idx(p.widths)} />
           <StudioToggle label={p.spellcheck} checked={prefs.spellcheck} onChange={(spellcheck) => onChange({ spellcheck })} />
           <button
             type="button"
@@ -373,7 +392,7 @@ export function MoreSettingsSheet({
           disabled={!recovery.available}
           onChange={recovery.onChange}
         />
-        <div className="border-t border-divider pt-4">
+        <div className="border-t border-divider pt-4 compact:hidden">
           <p className="type-label text-secondary">{copy.editor.shortcuts}</p>
           <dl className="m-0 mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 type-body-sm">
             {[
@@ -488,7 +507,12 @@ export function StudioMenu({ label, items }: { label: string; items: { key: stri
           id={menuId}
           role="menu"
           aria-label={label}
-          className="absolute right-0 z-30 m-0 mt-1 min-w-[260px] list-none rounded-card border-brand border-outline bg-elevated p-1 ink-shadow-lift-sm"
+          className={cx(
+            'z-30 m-0 list-none rounded-card border-brand border-outline bg-elevated p-1',
+            'md:absolute md:right-0 md:mt-1 md:min-w-[260px] md:ink-shadow-lift-sm',
+            // On phones, at thumb's reach with the page dimmed behind it.
+            'max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(var(--vv-bottom,0px)+12px)] max-md:p-2 max-md:shadow-[0_0_0_100vmax_var(--ink-overlay-scrim)]',
+          )}
         >
           {visible.map((item) => (
             <li key={item.key} role="none">
@@ -500,7 +524,7 @@ export function StudioMenu({ label, items }: { label: string; items: { key: stri
                   item.onSelect();
                 }}
                 className={cx(
-                  'ink-focus flex min-h-11 w-full items-center rounded-control px-3 text-left type-body-sm hover:bg-sunken',
+                  'ink-focus flex min-h-11 w-full items-center rounded-control px-3 text-left type-body-sm hover:bg-sunken max-md:min-h-[52px] max-md:text-[16px]',
                   item.danger ? 'text-danger' : 'text-primary',
                 )}
               >

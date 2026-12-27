@@ -9,6 +9,7 @@ import { InkEmptyState, InkTextAction } from '@/components/ink/ink-states';
 import { INTL_LOCALE } from '@/lib/i18n';
 import { type Entity, SCENE_STATUSES, type SceneStatus } from '@/lib/session/studio/models';
 import { countBy, nudgeScene, planSceneMove, type ScenePlacement, sortByPlanOrder, summarizeSubplots } from '@/lib/session/studio/plan-order';
+import { STUDIO_COPY } from '@/lib/session/studio/studio-copy';
 import { EntityConflictError, useStudioCollection } from '@/lib/session/studio/studio-store';
 
 import { PlanBoard, PlanList } from './plan-cards';
@@ -27,9 +28,11 @@ import {
   usePlanView,
   useSceneLookups,
 } from './plan-common';
+import { compactAddClass, useCompactFilters } from './compact-filters';
 import { SceneSheet } from './plan-scene-sheet';
 import { SubplotPanel } from './plan-subplots';
 import { TemplatesSheet } from './plan-templates';
+import { StudioMenu } from './editor-parts';
 import { useStudio } from './studio-context';
 import { StudioInput, StudioSegmented, StudioSelect } from './studio-ui';
 import { CollectionGate, collectTags, type RouteChange, useActiveItem } from './universe-common';
@@ -45,7 +48,7 @@ type StatusFilter = 'all' | SceneStatus;
 
 export function PlanArea() {
   const copy = usePlanCopy();
-  const { store, locale, toast } = useStudio();
+  const { store, locale, toast, compact } = useStudio();
   const route = usePlanRoute();
   const state = useStudioCollection(store, 'scenes');
   const lookups = useSceneLookups();
@@ -92,6 +95,7 @@ export function PlanArea() {
 
   const visible = useMemo(() => filterScenes(ordered, effective), [ordered, effective]);
   const filtered = isFiltered(effective);
+  const filterPanel = useCompactFilters(filtered, STUDIO_COPY[locale].compact.filter);
   const columns = useMemo(() => {
     const out = Object.fromEntries(SCENE_STATUSES.map((status) => [status, [] as Entity<'scenes'>[]])) as Record<SceneStatus, Entity<'scenes'>[]>;
     for (const scene of visible) out[scene.fields.status].push(scene);
@@ -198,7 +202,7 @@ export function PlanArea() {
           <>
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 max-md:w-full max-md:justify-between">
                   <StudioSegmented<PlanView>
                     label={copy.views.label}
                     hideLabel
@@ -213,17 +217,28 @@ export function PlanArea() {
                     {countText}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <InkButton variant="secondary" fullWidth={false} disabled={atCap} onClick={() => setTemplatesOpen(true)}>
-                    {copy.templatesButton}
-                  </InkButton>
-                  <InkButton fullWidth={false} disabled={atCap} leading={<PlusIcon size={20} />} onClick={() => route.go(NEW_SCENE)}>
+                <div className="flex flex-wrap items-center gap-2 max-md:w-full">
+                  {filterPanel.button}
+                  {compact ? (
+                    <StudioMenu label={STUDIO_COPY[locale].editor.menu} items={[{ key: 'templates', label: copy.templatesButton, hidden: atCap, onSelect: () => setTemplatesOpen(true) }]} />
+                  ) : (
+                    <InkButton variant="secondary" fullWidth={false} disabled={atCap} onClick={() => setTemplatesOpen(true)}>
+                      {copy.templatesButton}
+                    </InkButton>
+                  )}
+                  <InkButton
+                    fullWidth={false}
+                    disabled={atCap}
+                    leading={<PlusIcon size={20} />}
+                    onClick={() => route.go(NEW_SCENE)}
+                    className={`${compactAddClass} max-md:ml-auto`}
+                  >
                     {copy.add}
                   </InkButton>
                 </div>
               </div>
               {atCap ? <p className="type-caption text-secondary">{copy.capReached(String(SCENE_CAP))}</p> : null}
-              {visible.length > 0 ? (
+              {visible.length > 0 && !compact ? (
                 <ul aria-label={copy.heading} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
                   {SCENE_STATUSES.filter((status) => counts[status] > 0).map((status) => (
                     <li key={status}>
@@ -234,44 +249,46 @@ export function PlanArea() {
               ) : null}
             </div>
 
-            <div role="group" aria-label={copy.filters.label} className="flex flex-wrap items-end gap-3">
-              <StudioInput
-                type="search"
-                label={copy.filters.search}
-                placeholder={copy.filters.searchPlaceholder}
-                value={filters.query}
-                onChange={(query) => set({ query })}
-                className="min-w-[220px] flex-[2_1_240px]"
-              />
-              <StudioSelect<StatusFilter>
-                label={copy.filters.status}
-                value={effective.status}
-                onChange={(status) => set({ status })}
-                className={filterClass}
-                options={[{ value: 'all', label: copy.filters.allStatuses }, ...SCENE_STATUSES.map((s) => ({ value: s, label: copy.status[s] }))]}
-              />
-              {groups.length > 0 ? (
-                <StudioSelect
-                  label={copy.filters.group}
-                  value={effective.group}
-                  onChange={(group) => set({ group })}
-                  className={filterClass}
-                  options={[{ value: 'all', label: copy.filters.allGroups }, ...groups]}
+            {filterPanel.shown ? (
+              <div role="group" aria-label={copy.filters.label} className="flex flex-wrap items-end gap-3">
+                <StudioInput
+                  type="search"
+                  label={copy.filters.search}
+                  placeholder={copy.filters.searchPlaceholder}
+                  value={filters.query}
+                  onChange={(query) => set({ query })}
+                  className="min-w-[220px] flex-[2_1_240px]"
                 />
-              ) : null}
-              {lookups.characters.length > 0 ? (
-                <StudioSelect
-                  label={copy.filters.character}
-                  value={effective.character}
-                  onChange={(character) => set({ character })}
+                <StudioSelect<StatusFilter>
+                  label={copy.filters.status}
+                  value={effective.status}
+                  onChange={(status) => set({ status })}
                   className={filterClass}
-                  options={[
-                    { value: 'all', label: copy.filters.allCharacters },
-                    ...lookups.characters.map((c) => ({ value: c.id, label: c.fields.name || copy.unnamed })),
-                  ]}
+                  options={[{ value: 'all', label: copy.filters.allStatuses }, ...SCENE_STATUSES.map((s) => ({ value: s, label: copy.status[s] }))]}
                 />
-              ) : null}
-            </div>
+                {groups.length > 0 ? (
+                  <StudioSelect
+                    label={copy.filters.group}
+                    value={effective.group}
+                    onChange={(group) => set({ group })}
+                    className={filterClass}
+                    options={[{ value: 'all', label: copy.filters.allGroups }, ...groups]}
+                  />
+                ) : null}
+                {lookups.characters.length > 0 ? (
+                  <StudioSelect
+                    label={copy.filters.character}
+                    value={effective.character}
+                    onChange={(character) => set({ character })}
+                    className={filterClass}
+                    options={[
+                      { value: 'all', label: copy.filters.allCharacters },
+                      ...lookups.characters.map((c) => ({ value: c.id, label: c.fields.name || copy.unnamed })),
+                    ]}
+                  />
+                ) : null}
+              </div>
+            ) : null}
 
             {visible.length === 0 ? (
               <div className="flex flex-col items-start gap-1 py-6">

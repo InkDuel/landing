@@ -16,6 +16,7 @@ import { useSessionLocale } from '../session-root';
 import { WorkManageView } from '../work-manage';
 import { workManageHref } from '../works-parts';
 import { StudioExportPanel } from './portability';
+import { useStudioChrome } from './compact';
 import { useLatestRef } from './studio-context';
 import { StudioShell } from './studio-shell';
 
@@ -40,6 +41,8 @@ function StudioRootFor({ uid, workId }: { uid: string; workId: string }) {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const localeRef = useLatestRef(locale);
+  // From the first skeleton on, so the page does not jump when Studio is ready.
+  useStudioChrome(load.status === 'loading' || load.status === 'ready');
 
   useEffect(() => {
     let cancelled = false;
