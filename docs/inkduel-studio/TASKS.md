@@ -28,3 +28,4 @@ PRD codes in brackets. Update after every verifiable block.
 | V2 | Pre-merge review: overview cache per account, recovery clear on account change, import/export + network QA, Flutter compatibility replay (RELEASE.md) | both | V1 | done |
 | P1 | «Fondo» in «Aa»: Claro, Sepia, Noche for the whole Studio page (D12) | web | V2 | done |
 | P2 | Progreso trimmed for «Progreso de escritura»: streak + daily goal move to the profile; shared calendar (D6 update) | web | W7 | done |
+| P3 | Studio on a phone: work home + tab bar, full-screen page above the keyboard, filters behind a button (D13) | web | P2 | done |

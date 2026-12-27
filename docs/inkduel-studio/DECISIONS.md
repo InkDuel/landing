@@ -149,3 +149,28 @@ offline mode, AI of any kind.
   the control and the shell, in step across tabs. Not synced to the server.
 - Text contrast is AA in both themes (night tertiary raised to `#8f95b5`).
   «Automático» (follow the system) is left for later, after seeing use.
+
+## D13 · Studio on a phone (2026-12-26)
+- Same features and data as on a desktop; only the presentation changes. The
+  autosave engine, tab lock, conflicts, emergency copy and API are untouched.
+- `compact` = `(max-width: 767px), (max-height: 500px) and (pointer: coarse)`
+  (`COMPACT_QUERY` in `compact.tsx`, `compact:` variant in `ink.css`: keep both
+  in step). Tablets and desktop keep the workspace.
+- Two places instead of one stacked desktop. **The work**: «Seguir
+  escribiendo», the chapters, and a tab bar with Escribir, Planificar, Universo
+  and Publicar (Progreso opens from the chapters). **The page**: an open
+  chapter takes the whole screen, sized to `visualViewport` so its bar sits
+  above the keyboard; status and synopsis live in «⋯ › Estado y sinopsis».
+- On a phone the work never opens a chapter by itself, and opening one with
+  text does not raise the keyboard. «Seguir escribiendo» lands at the end.
+- Lists start with their first item: search and filters sit behind one button
+  and stay open while something is filtered.
+- No drag on a phone: the handle used HTML5 drag, which touch browsers do not
+  support well. Arrows (list) and «Mover» (board) do the moving.
+- All widths: in Publicar, a chapter whose readers already have the latest text
+  has no button, and the character count shows from 80 % of the limit.
+- Safari on iPhone (checked in the simulator, iOS 26.2) needs four things that
+  Chrome hides: no percentage height inside a sheet as tall as its content (it
+  resolves to zero); sheets anchored by `top` to the visual viewport; nothing
+  scrolling behind an open sheet (`useScrollLock`, counted); and one line of
+  air kept below the caret (`keepCaretVisible`). Check there, not only in Chrome.
