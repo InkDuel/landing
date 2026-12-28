@@ -1,38 +1,93 @@
+import { readFileSync } from 'node:fs';
+
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_LIMITS, type DraftSummary, type ManuscriptEntry, type StudioOverview } from '@/lib/session/studio/models';
 import { STUDIO_COPY } from '@/lib/session/studio/studio-copy';
 
-import { COMPACT_QUERY, useScrollLock } from './compact';
+import { COMPACT_QUERY, useScrollLock, useVisualViewport } from './compact';
 import { insertAtCaret } from './compact-editor';
+import { StudioMenu } from './editor-parts';
 import { StudioShell } from './studio-shell';
+import { StudioSheet } from './studio-ui';
 
 // Studio on a phone: the work is the first screen, a chapter takes the whole
 // screen and no section is ever out of sight. The desktop keeps its own
 // composition. The editor itself is replaced: here only the frame matters.
 
-const nav = { search: '', push: vi.fn(), replace: vi.fn(), back: vi.fn() };
-vi.mock('next/navigation', () => ({
-  useRouter: () => nav,
-  useSearchParams: () => new URLSearchParams(nav.search),
-}));
+// The browser's history, so the tests can press its Back button too.
+const browser = vi.hoisted(() => ({ entries: [''], at: 0, notify: () => {} }));
+const nav = vi.hoisted(() => {
+  const query = (href: string) => href.split('?')[1] ?? '';
+  const move = (change: () => void) => {
+    change();
+    browser.notify();
+  };
+  return {
+    push: vi.fn((href: string) => move(() => browser.entries.splice(++browser.at, Infinity, query(href)))),
+    replace: vi.fn((href: string) => move(() => (browser.entries[browser.at] = query(href)))),
+    back: vi.fn(() => move(() => (browser.at = Math.max(0, browser.at - 1)))),
+  };
+});
+vi.mock('next/navigation', async () => {
+  const { useSyncExternalStore } = await import('react');
+  return {
+    useRouter: () => nav,
+    useSearchParams: () =>
+      new URLSearchParams(
+        useSyncExternalStore(
+          (notify) => {
+            browser.notify = notify;
+            return () => {};
+          },
+          () => browser.entries[browser.at],
+        ),
+      ),
+  };
+});
 vi.mock('../session-root', () => ({ useSessionLocale: () => ({ locale: 'es' }) }));
-vi.mock('./studio-editor', () => ({
-  StudioEditor: ({ entry, onOpenManuscript }: { entry: ManuscriptEntry; onOpenManuscript: () => void }) => (
-    <article data-testid="page">
-      {entry.id}
-      <button type="button" onClick={onOpenManuscript}>
-        volver
-      </button>
-    </article>
-  ),
-}));
+vi.mock('./studio-editor', async () => {
+  const { useStudio } = await import('./studio-context');
+  return {
+    StudioEditor: ({ entry, onOpenManuscript }: { entry: ManuscriptEntry; onOpenManuscript: () => void }) => {
+      const studio = useStudio();
+      return (
+        <article data-testid="page">
+          {entry.id}
+          <button type="button" onClick={onOpenManuscript}>
+            volver
+          </button>
+          <button type="button" onClick={() => void studio.goTo('publish', entry.id)}>
+            publicar
+          </button>
+        </article>
+      );
+    },
+  };
+});
+vi.mock('@/lib/session/studio/api', async (original) => {
+  const actual = await original<typeof import('@/lib/session/studio/api')>();
+  const text = { title: 'Diecinueve', status: 'idea', revision: 2, wordCount: 3, charCount: 14, pendingChanges: true, deleted: false };
+  return { ...actual, studioApi: { ...actual.studioApi, draft: vi.fn(async (_work: string, id: string) => ({ ...text, id, body: 'La casa volvió.' })) } };
+});
+vi.mock('@/lib/session/works', async (original) => {
+  const actual = await original<typeof import('@/lib/session/works')>();
+  return { ...actual, worksApi: { ...actual.worksApi, chapter: vi.fn(async () => ({ title: 'Diecinueve', content: 'La casa.', revision: 1 })) } };
+});
 
 vi.mock('./plan-area', () => ({ PlanArea: () => null }));
 
 const copy = STUDIO_COPY.es;
+
+// jsdom has <dialog> but not its modal methods.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
 
 const draft = (id: string, extra: Partial<DraftSummary> = {}) =>
   ({ id, title: id, status: 'idea', wordCount: 40, charCount: 200, pendingChanges: false, deleted: false, ...extra }) as DraftSummary;
@@ -92,10 +147,13 @@ function screenIs(phone: boolean) {
   }));
 }
 
-const mount = (search = '') => {
-  nav.search = search;
-  return render(<StudioShell initial={overview()} uid="u1" />);
+const mount = (search = '', initial = overview()) => {
+  browser.entries = [search];
+  browser.at = 0;
+  return render(<StudioShell initial={initial} uid="u1" />);
 };
+const here = () => browser.entries[browser.at];
+const cancelReview = async () => within(await screen.findByRole('dialog', { name: copy.publish.reviewTitle })).getByRole('button', { name: copy.shell.cancel });
 const tabBar = () => screen.queryByRole('navigation', { name: copy.areas.label });
 
 describe('Studio on a phone', () => {
@@ -147,13 +205,53 @@ describe('Studio on a phone', () => {
   });
 
   it('goes back in the history when the chapter was opened from the work', async () => {
-    const view = mount();
+    mount();
     fireEvent.click(screen.getByText('Diecinueve').closest('button')!);
-    await waitFor(() => expect(nav.push).toHaveBeenCalled());
-    nav.search = 'doc=Diecinueve';
-    view.rerender(<StudioShell initial={overview()} uid="u1" />);
     fireEvent.click(await screen.findByText('volver'));
     await waitFor(() => expect(nav.back).toHaveBeenCalledTimes(1));
+    expect(here()).toBe('');
+  });
+
+  it('a review that was cancelled leaves nothing behind in the history', async () => {
+    mount();
+    fireEvent.click(screen.getByText('Diecinueve').closest('button')!);
+    fireEvent.click(await screen.findByText('publicar'));
+    fireEvent.click(await cancelReview());
+    fireEvent.click(await screen.findByText('volver'));
+    await screen.findByText(copy.compact.resume);
+    // Back where it all started: the browser's Back leaves the work.
+    expect(browser.at).toBe(0);
+    expect(here()).toBe('');
+  });
+
+  it("the browser's Back never asks for a review again", async () => {
+    mount();
+    fireEvent.click(screen.getByText('Diecinueve').closest('button')!);
+    fireEvent.click(await screen.findByText('publicar'));
+    await cancelReview();
+    expect(browser.entries).toEqual(['', 'doc=Diecinueve', 'area=publish']);
+    act(() => nav.back());
+    expect((await screen.findByTestId('page')).textContent).toContain('Diecinueve');
+    expect(browser.entries.some((e) => e.includes('area=publish') && e.includes('doc='))).toBe(false);
+  });
+
+  it('an empty work still reaches the trash, the import and the progress', async () => {
+    mount('', { ...overview(), manuscript: [] });
+    expect(screen.getByText(copy.manuscript.emptyTitle)).toBeTruthy();
+    expect(screen.getByRole('button', { name: copy.manuscript.emptyAction })).toBeTruthy();
+    expect(screen.queryByText(copy.compact.resume)).toBeNull();
+    for (const label of [copy.manuscript.import, copy.manuscript.trash]) expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    fireEvent.click(screen.getByText(copy.compact.progress));
+    await waitFor(() => expect(here()).toBe('area=progress'));
+  });
+
+  it('a chapter that is not there shows the work, with its header and sections', () => {
+    mount('doc=borrado');
+    expect(screen.queryByTestId('page')).toBeNull();
+    expect(screen.getByText(copy.compact.resume)).toBeTruthy();
+    expect(screen.getByRole('button', { name: `${copy.shell.editTitle}: La casa de las mareas` })).toBeTruthy();
+    expect(tabBar()).not.toBeNull();
+    expect(document.documentElement.dataset.studioLock).toBeUndefined();
   });
 
   it('a wide screen keeps opening the last chapter in the workspace', async () => {
@@ -195,6 +293,57 @@ describe('scroll lock', () => {
     expect(locked()).toBe(true);
     view.rerender(<Lock page={false} sheet={false} />);
     expect(locked()).toBe(false);
+    cleanup();
+  });
+});
+
+describe('a phone on its side with the keyboard up', () => {
+  function Viewport() {
+    useVisualViewport(true);
+    return null;
+  }
+
+  it('the bars step aside while there is no room for the text, and come back', () => {
+    const vv = Object.assign(new EventTarget(), { height: 307, offsetTop: 0, scale: 1 });
+    vi.stubGlobal('visualViewport', vv);
+    const tight = () => document.documentElement.dataset.studioTight === '1';
+    const resize = (height: number) => {
+      vv.height = height;
+      vv.dispatchEvent(new Event('resize'));
+    };
+    const view = render(<Viewport />);
+    expect(tight()).toBe(false);
+    resize(70);
+    expect(tight()).toBe(true);
+    // Upright, the keyboard leaves room for both.
+    resize(479);
+    expect(tight()).toBe(false);
+    resize(70);
+    view.unmount();
+    expect(tight()).toBe(false);
+    vi.unstubAllGlobals();
+  });
+});
+
+// A phone on its side is wider than 767 px and still a phone: what the hooks
+// call compact, the styles must too.
+describe('one rule for what a phone is', () => {
+  it('the `compact` variant uses the same query as the hooks', () => {
+    const css = readFileSync('src/styles/ink.css', 'utf8');
+    expect(css).toMatch(/@custom-variant compact \{\s*@media (.+) \{/);
+    expect(css.match(/@custom-variant compact \{\s*@media (.+) \{/)![1]).toBe(COMPACT_QUERY);
+  });
+
+  it('the sheet and the menu follow it, never the width alone', () => {
+    const { container } = render(
+      <StudioSheet open onClose={() => {}} title="Notas" closeLabel="Cerrar" footer={<StudioMenu label="Más" items={[{ key: 'a', label: 'Versiones', onSelect: () => {} }]} />}>
+        texto
+      </StudioSheet>,
+    );
+    fireEvent.click(screen.getByLabelText('Más'));
+    const classes = [...container.querySelectorAll('dialog, dialog *')].map((el) => el.getAttribute('class') ?? '').join(' ');
+    expect(classes).toContain('compact:');
+    expect(classes).not.toMatch(/(^|\s)(max-)?md:/);
     cleanup();
   });
 });

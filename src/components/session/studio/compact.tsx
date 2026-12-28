@@ -42,22 +42,29 @@ export function useStudioChrome(active: boolean) {
   }, [active]);
 }
 
+/** Under this height the bars of a page or a sheet would leave no room for the text. */
+const TIGHT_HEIGHT = 200;
+
 /**
  * The part of the screen the keyboard leaves free, as --vv-top, --vv-height
  * and --vv-bottom. Mobile browsers slide the keyboard over the page without
  * resizing it, so anything pinned to the bottom would end up underneath.
+ * `data-studio-tight` marks a phone on its side with the keyboard up: the
+ * bars (data-studio-bar) step aside until it closes.
  */
 export function useVisualViewport(active: boolean) {
   useLayoutEffect(() => {
     const vv = window.visualViewport;
     if (!active || !vv) return;
-    const style = document.documentElement.style;
+    const { style, dataset } = document.documentElement;
     const update = () => {
       // Pinch zoom also shrinks the visual viewport: that is not a keyboard.
       if (vv.scale > 1.01) return;
       style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
       style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
       style.setProperty('--vv-bottom', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
+      if (vv.height < TIGHT_HEIGHT) dataset.studioTight = '1';
+      else delete dataset.studioTight;
     };
     update();
     vv.addEventListener('resize', update);
@@ -66,6 +73,7 @@ export function useVisualViewport(active: boolean) {
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
       for (const name of ['--vv-top', '--vv-height', '--vv-bottom']) style.removeProperty(name);
+      delete dataset.studioTight;
     };
   }, [active]);
 }

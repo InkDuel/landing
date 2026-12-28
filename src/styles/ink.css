@@ -645,6 +645,14 @@
     overscroll-behavior: none;
   }
 
+  /* On its side with the keyboard up, what is left is for the text. */
+  html[data-studio-tight] {
+    --studio-sheet-gap: 0px;
+  }
+  html[data-studio-tight] [data-studio-bar] {
+    display: none;
+  }
+
   /* iOS zooms the page in when a field under 16 px takes focus. */
   .studio-shell :is(input, textarea, select).type-body-sm {
     font-size: 16px;

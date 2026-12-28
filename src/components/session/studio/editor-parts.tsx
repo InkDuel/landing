@@ -508,10 +508,10 @@ export function StudioMenu({ label, items }: { label: string; items: { key: stri
           role="menu"
           aria-label={label}
           className={cx(
-            'z-30 m-0 list-none rounded-card border-brand border-outline bg-elevated p-1',
-            'md:absolute md:right-0 md:mt-1 md:min-w-[260px] md:ink-shadow-lift-sm',
-            // On phones, at thumb's reach with the page dimmed behind it.
-            'max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(var(--vv-bottom,0px)+12px)] max-md:p-2 max-md:shadow-[0_0_0_100vmax_var(--ink-overlay-scrim)]',
+            'absolute right-0 z-30 m-0 mt-1 min-w-[260px] list-none rounded-card border-brand border-outline bg-elevated p-1 ink-shadow-lift-sm',
+            // On phones, at thumb's reach with the page dimmed behind it. On its
+            // side it leaves room to tap outside.
+            'compact:fixed compact:inset-x-3 compact:bottom-[calc(var(--vv-bottom,0px)+12px)] compact:mt-0 compact:ml-auto compact:max-w-[480px] compact:max-h-[calc(var(--vv-height,100dvh)-24px)] compact:overflow-y-auto compact:p-2 compact:shadow-[0_0_0_100vmax_var(--ink-overlay-scrim)]',
           )}
         >
           {visible.map((item) => (
@@ -524,7 +524,7 @@ export function StudioMenu({ label, items }: { label: string; items: { key: stri
                   item.onSelect();
                 }}
                 className={cx(
-                  'ink-focus flex min-h-11 w-full items-center rounded-control px-3 text-left type-body-sm hover:bg-sunken max-md:min-h-[52px] max-md:text-[16px]',
+                  'ink-focus flex min-h-11 w-full items-center rounded-control px-3 text-left type-body-sm hover:bg-sunken compact:min-h-[52px] compact:text-[16px]',
                   item.danger ? 'text-danger' : 'text-primary',
                 )}
               >

@@ -38,7 +38,7 @@ export function CompactEditorBar({
   menuItems: Parameters<typeof StudioMenu>[0]['items'];
 }) {
   return (
-    <div className="relative z-20 flex min-h-[56px] shrink-0 items-center gap-1 border-b border-divider bg-page px-2">
+    <div data-studio-bar="" className="relative z-20 flex min-h-[56px] shrink-0 items-center gap-1 border-b border-divider bg-page px-2">
       <StudioIconButton label={backLabel} onClick={onBack}>
         <ChevronLeftIcon size={24} />
       </StudioIconButton>
@@ -89,6 +89,7 @@ export function CompactEditorFooter({
 }) {
   return (
     <footer
+      data-studio-bar=""
       className={cx(
         'relative z-10 flex min-h-[52px] shrink-0 items-center gap-0.5 border-t border-divider bg-page pr-1 pl-5',
         // The home indicator only needs room while the keyboard is closed.

@@ -120,16 +120,15 @@ export function StudioSheet({
       className={cx(
         // On a phone it hangs from the bottom edge of what the keyboard leaves in
         // sight; the solid shadow carries it on behind the browser's floating bars.
-        'm-0 w-full max-w-full bg-elevated p-0 text-primary backdrop:bg-[var(--ink-overlay-scrim)]',
-        'max-md:top-[calc(var(--vv-top,0px)+var(--vv-height,100dvh))] max-md:bottom-auto max-md:h-fit max-md:-translate-y-full max-md:shadow-[0_120px_0_0_var(--ink-bg-elevated)] max-md:max-h-[calc(var(--vv-height,100dvh)-28px)] max-md:overflow-hidden max-md:rounded-t-modal max-md:border-t-2 max-md:border-outline',
-        'md:ml-auto md:h-dvh md:max-h-dvh md:border-l-2 md:border-outline md:ink-shadow-lift',
-        wide ? 'md:max-w-[720px]' : 'md:max-w-[480px]',
+        'compact:top-[calc(var(--vv-top,0px)+var(--vv-height,100dvh))] compact:bottom-auto compact:ml-0 compact:h-fit compact:max-h-[calc(var(--vv-height,100dvh)-var(--studio-sheet-gap,28px))] compact:max-w-full compact:-translate-y-full compact:overflow-hidden compact:rounded-t-modal compact:border-t-2 compact:border-l-0 compact:shadow-[0_40px_0_0_var(--ink-bg-elevated),0_80px_0_0_var(--ink-bg-elevated),0_120px_0_0_var(--ink-bg-elevated)]',
+        'm-0 ml-auto h-dvh max-h-dvh w-full border-l-2 border-outline bg-elevated p-0 text-primary ink-shadow-lift backdrop:bg-[var(--ink-overlay-scrim)]',
+        wide ? 'max-w-[720px]' : 'max-w-[480px]',
       )}
     >
       {open ? (
         // No percentage height on a phone: inside a sheet as tall as its content Safari resolves it to zero.
-        <div className="flex flex-col max-md:max-h-[inherit] md:h-full">
-          <header className="flex items-start gap-3 border-b border-divider px-5 py-3">
+        <div className="flex h-full flex-col compact:h-auto compact:max-h-[inherit]">
+          <header data-studio-bar="" className="flex items-start gap-3 border-b border-divider px-5 py-3">
             <div className="min-w-0 flex-1 pt-2">
               <h2 id={titleId} className="type-title-section text-[22px] break-words text-primary">
                 {title}
@@ -144,9 +143,9 @@ export function StudioSheet({
               <CloseIcon size={20} />
             </StudioIconButton>
           </header>
-          <div className="min-h-0 flex-auto overflow-y-auto overscroll-contain px-5 py-4 max-md:pb-6 md:flex-1">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 compact:flex-auto compact:pb-6">{children}</div>
           {footer ? (
-            <footer className="flex flex-wrap items-center justify-end gap-2 border-t max-sm:flex-wrap-reverse max-sm:[&>button]:grow max-sm:[&>button]:px-4 max-sm:[&>button]:text-[17px] border-divider px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <footer data-studio-bar="" className="flex flex-wrap items-center justify-end gap-2 border-t max-sm:flex-wrap-reverse max-sm:[&>button]:grow max-sm:[&>button]:px-4 max-sm:[&>button]:text-[17px] border-divider px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               {footer}
             </footer>
           ) : null}
