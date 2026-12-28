@@ -7,9 +7,10 @@
 - **2026-12-26:** branch `web/studio-mobile` redesigns Studio for phones (P3,
   D13). Checked against local emulators in headless Chrome, in Safari on the
   iPhone simulator and in Chrome on the Android 17 emulator, with their
-  keyboards. Physical phones are still to be checked by hand. Not merged or
-  deployed. Vercel previews cannot sign in (the Browser key only accepts
-  inkduel.com origins).
+  keyboards. Reviewed and approved for `main` in landing#35 (2026-12-27); the
+  smoke test on a physical phone follows the deploy. Known minor issues K1–K7
+  are in `TASKS.md`. The Flutter version has not started. Vercel previews
+  cannot sign in (the Browser key only accepts inkduel.com origins).
 - **Overall state:** P0 implemented end to end (backend + web), reviewed
   independently, QA'd in a real browser against local emulators. PRs open for
   review; nothing merged, deployed or enabled.
