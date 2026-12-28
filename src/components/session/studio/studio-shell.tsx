@@ -225,10 +225,13 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
   const compact = useCompact();
   useVisualViewport(compact);
   // On a phone the open chapter takes the whole screen: no header, no tabs.
-  const pageOpen = compact && area === 'write' && docParam !== null;
-  // Whether the page was opened from the chapters: leaving it goes back
-  // instead of piling up another entry in the history.
-  const openedFromWork = useRef(false);
+  // One that is not there (trashed, a wrong link) leaves the work in sight.
+  const pageOpen = compact && area === 'write' && (docParam === 'new' || overview.manuscript.some((e) => e.id === docParam));
+  // What lies right under this screen in the history of a phone: the work,
+  // under the chapter opened from it; the page, under the review it asked
+  // for. Leaving those goes back instead of piling up another entry.
+  const openedFromWork = useRef<string | null>(null);
+  const reviewedFromPage = useRef<string | null>(null);
   const openAtEnd = useRef(false);
 
   // «Seguir escribiendo» follows the chapter that is open now, not the one
@@ -256,17 +259,21 @@ export function StudioShell({ initial, uid }: { initial: StudioOverview; uid: st
       }
       const doc = docId === undefined ? (nextArea === 'write' ? docParam : null) : docId;
       const href = studioHref(workId, { area: nextArea, doc, ...extra });
-      const enters = compact && nextArea === 'write' && doc !== null && !(area === 'write' && docParam !== null);
-      const leaves = compact && nextArea === 'write' && doc === null && area === 'write' && docParam !== null;
-      if (enters) openedFromWork.current = area === 'write';
-      if (leaves && openedFromWork.current) {
-        openedFromWork.current = false;
+      const enters = compact && nextArea === 'write' && doc !== null && !pageOpen;
+      const backToWork = area === 'write' && doc === null && docParam !== null && openedFromWork.current === docParam;
+      const backToPage = area === 'publish' && doc !== null && reviewedFromPage.current === doc;
+      if (compact && nextArea === 'write' && (backToWork || backToPage)) {
         router.back();
-      } else if (nextArea === area && !enters) router.replace(href, { scroll: false });
+        return true;
+      }
+      if (enters) openedFromWork.current = area === 'write' ? doc : null;
+      else if (pageOpen && nextArea === 'write' && openedFromWork.current === docParam) openedFromWork.current = doc;
+      if (nextArea !== area) reviewedFromPage.current = pageOpen && nextArea === 'publish' ? doc : null;
+      if (nextArea === area && !enters) router.replace(href, { scroll: false });
       else router.push(href);
       return true;
     },
-    [workId, area, docParam, compact, router, copy.shell.cannotLeave],
+    [workId, area, docParam, compact, pageOpen, router, copy.shell.cannotLeave],
   );
 
   const refresh = useCallback(async () => {

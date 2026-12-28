@@ -285,7 +285,10 @@ export function PublishArea() {
     openedFor.current = docId;
     fromPage.current = compact;
     void openReview(entry);
-  }, [docId, compact, overview.manuscript, openReview]);
+    // On a phone the address keeps the section and forgets the errand: coming
+    // back to it later must not open the review again.
+    if (compact) void studio.goTo('publish', null);
+  }, [docId, compact, overview.manuscript, openReview, studio]);
 
   async function mutateWork(action: () => Promise<unknown>) {
     if (busy) return false;

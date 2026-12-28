@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 
 import { cx } from '@/components/ink/cx';
 import { CalendarIcon, ChevronRightIcon, PlusIcon, TrashIcon, UploadIcon } from '@/components/ink/icons';
+import { InkButton } from '@/components/ink/ink-button';
 import { INTL_LOCALE } from '@/lib/i18n';
 import type { ManuscriptEntry } from '@/lib/session/studio/models';
 import { STUDIO_COPY } from '@/lib/session/studio/studio-copy';
@@ -69,62 +70,66 @@ export function WorkHome() {
         </button>
       ) : null}
 
-      <section aria-labelledby="studio-chapters" className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id="studio-chapters" className="type-title-section text-primary">
-              {copy.publish.chaptersTitle}
-            </h2>
-            <p className="type-caption tabular-nums text-secondary">
-              {c.published(published, fmt(published), fmt(manuscript.length))}
-            </p>
+      {manuscript.length === 0 ? (
+        <EmptyManuscript />
+      ) : (
+        <section aria-labelledby="studio-chapters" className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="studio-chapters" className="type-title-section text-primary">
+                {copy.publish.chaptersTitle}
+              </h2>
+              <p className="type-caption tabular-nums text-secondary">
+                {c.published(published, fmt(published), fmt(manuscript.length))}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void create()}
+              disabled={creating || atLimit}
+              aria-busy={creating || undefined}
+              className={cx(
+                'ink-focus inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill border-brand px-4 type-button-sm',
+                creating || atLimit ? 'border-default bg-sunken text-disabled' : 'border-outline bg-surface text-primary ink-dim',
+              )}
+            >
+              <PlusIcon size={16} />
+              {creating ? m.creating : m.newChapter}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => void create()}
-            disabled={creating || atLimit}
-            aria-busy={creating || undefined}
-            className={cx(
-              'ink-focus inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill border-brand px-4 type-button-sm',
-              creating || atLimit ? 'border-default bg-sunken text-disabled' : 'border-outline bg-surface text-primary ink-dim',
-            )}
-          >
-            <PlusIcon size={16} />
-            {creating ? m.creating : m.newChapter}
-          </button>
-        </div>
-        {atLimit ? <p className="type-caption text-secondary">{m.limitReached(fmt(limits.maxDrafts))}</p> : null}
-        <ol className="m-0 flex list-none flex-col p-0">
-          {manuscript.map((entry) => {
-            const state = stateOf(entry);
-            const count = entryWords(entry);
-            return (
-              <li key={entry.id} className="border-b border-divider last:border-b-0">
-                <button
-                  type="button"
-                  onClick={() => void studio.openEntry(entry)}
-                  className="ink-focus flex min-h-[72px] w-full items-center gap-3 rounded-control py-3 text-left active:bg-sunken"
-                >
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="type-label text-[11px] text-tertiary">{label(entry)}</span>
-                    <span className="line-clamp-2 font-literary text-[20px] leading-[1.2] font-semibold break-words text-primary">
-                      {entryTitle(entry, labels)}
-                    </span>
-                    <span className="flex flex-wrap items-center gap-x-1.5 type-caption">
-                      <span className={cx('font-bold', state.className)}>{state.text}</span>
-                      <span aria-hidden="true" className="text-tertiary">
-                        ·
+          {atLimit ? <p className="type-caption text-secondary">{m.limitReached(fmt(limits.maxDrafts))}</p> : null}
+          <ol className="m-0 flex list-none flex-col p-0">
+            {manuscript.map((entry) => {
+              const state = stateOf(entry);
+              const count = entryWords(entry);
+              return (
+                <li key={entry.id} className="border-b border-divider last:border-b-0">
+                  <button
+                    type="button"
+                    onClick={() => void studio.openEntry(entry)}
+                    className="ink-focus flex min-h-[72px] w-full items-center gap-3 rounded-control py-3 text-left active:bg-sunken"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="type-label text-[11px] text-tertiary">{label(entry)}</span>
+                      <span className="line-clamp-2 font-literary text-[20px] leading-[1.2] font-semibold break-words text-primary">
+                        {entryTitle(entry, labels)}
                       </span>
-                      <span className="tabular-nums text-secondary">{m.words(count, fmt(count))}</span>
+                      <span className="flex flex-wrap items-center gap-x-1.5 type-caption">
+                        <span className={cx('font-bold', state.className)}>{state.text}</span>
+                        <span aria-hidden="true" className="text-tertiary">
+                          ·
+                        </span>
+                        <span className="tabular-nums text-secondary">{m.words(count, fmt(count))}</span>
+                      </span>
                     </span>
-                  </span>
-                  <ChevronRightIcon size={20} className="shrink-0 text-tertiary" />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+                    <ChevronRightIcon size={20} className="shrink-0 text-tertiary" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
       <div className="flex flex-col overflow-hidden rounded-card border-quiet border-divider bg-surface">
         <HomeRow icon={<CalendarIcon size={20} />} label={c.progress} value={m.words(words, fmt(words))} onClick={() => void studio.goTo('progress')} />
@@ -136,6 +141,26 @@ export function WorkHome() {
       <TrashSheet open={trashOpen} onClose={() => setTrashOpen(false)} />
       <ImportSheet open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
+  );
+}
+
+/** A work without chapters: the first line, or a plan for it. */
+export function EmptyManuscript() {
+  const studio = useStudio();
+  const copy = STUDIO_COPY[studio.locale].manuscript;
+  return (
+    <section className="flex flex-col items-start gap-3">
+      <h2 className="font-literary text-[28px] leading-[1.15] font-bold text-primary">{copy.emptyTitle}</h2>
+      <p className="type-literary-body text-reader-muted italic">{copy.empty}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <InkButton fullWidth={false} onClick={() => void studio.createChapter()}>
+          {copy.emptyAction}
+        </InkButton>
+        <InkButton variant="ghost" fullWidth={false} onClick={() => void studio.goTo('plan')}>
+          {copy.emptyPlan}
+        </InkButton>
+      </div>
+    </section>
   );
 }
 

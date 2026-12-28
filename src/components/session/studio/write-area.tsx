@@ -14,7 +14,7 @@ import { ManuscriptSidebar } from './manuscript-sidebar';
 import { resumeEntry, useStudio } from './studio-context';
 import { StudioEditor } from './studio-editor';
 import { StudioSheet } from './studio-ui';
-import { WorkHome } from './work-home';
+import { EmptyManuscript, WorkHome } from './work-home';
 
 // «Escribir»: manuscript on the left, the page in the middle (620–760 px),
 // references on the right. Under 1024 px only the page stays; the index and
@@ -64,25 +64,16 @@ export function WriteArea() {
 
   if (opening) return <InkSkeleton className="mt-4" lines={6} height="h-6" label={copy.manuscript.creating} />;
 
+  if (compact && !entry) return <WorkHome />;
+
   if (overview.manuscript.length === 0) {
     return (
-      <section className="mx-auto flex max-w-[620px] flex-col items-start gap-3 py-12">
-        <h2 className="font-literary text-[28px] leading-[1.15] font-bold text-primary">{copy.manuscript.emptyTitle}</h2>
-        <p className="type-literary-body text-reader-muted italic">{copy.manuscript.empty}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <InkButton fullWidth={false} onClick={() => void studio.createChapter()}>
-            {copy.manuscript.emptyAction}
-          </InkButton>
-          <InkButton variant="ghost" fullWidth={false} onClick={() => void studio.goTo('plan')}>
-            {copy.manuscript.emptyPlan}
-          </InkButton>
-        </div>
-        <p className="mt-4 type-caption text-tertiary">{copy.shell.privateNote}</p>
-      </section>
+      <div className="mx-auto max-w-[620px] py-12">
+        <EmptyManuscript />
+        <p className="mt-7 type-caption text-tertiary">{copy.shell.privateNote}</p>
+      </div>
     );
   }
-
-  if (compact && !entry) return <WorkHome />;
 
   const sidebar = <ManuscriptSidebar onSelected={() => setManuscriptOpen(false)} />;
   const context = <ContextPanel draftId={entry?.id ?? null} onClose={() => setContextOpen(false)} />;
