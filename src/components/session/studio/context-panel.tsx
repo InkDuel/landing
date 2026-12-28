@@ -93,7 +93,7 @@ function QuickNotes({ draftId }: { draftId: string | null }) {
           className="min-h-[64px] w-full resize-none bg-transparent px-3 pt-2.5 type-body-sm text-content outline-none placeholder:text-placeholder [field-sizing:content]"
         />
         <div className="flex items-center justify-between gap-2 px-2 pb-2">
-          <kbd aria-hidden="true" className="pl-1 font-ui text-[11px] text-tertiary">
+          <kbd aria-hidden="true" className="pl-1 font-ui text-[11px] text-tertiary compact:invisible">
             ⌘/Ctrl + ↵
           </kbd>
           <button

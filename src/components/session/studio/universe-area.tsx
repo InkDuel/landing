@@ -29,11 +29,12 @@ export function UniverseArea() {
   return (
     <div className="flex flex-col gap-5 pb-8">
       <nav aria-label={copy.nav.label} className="flex flex-col gap-2">
-        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {/* On a phone the four sections share one row, icon over name. */}
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0 max-md:flex-nowrap max-md:gap-1.5">
           {UNIVERSE_TABS.map((tab) => {
             const current = tab === route.tab;
             return (
-              <li key={tab}>
+              <li key={tab} className="max-md:flex-auto">
                 <Link
                   href={route.hrefFor({ tab })}
                   replace
@@ -46,6 +47,7 @@ export function UniverseArea() {
                   }}
                   className={cx(
                     'ink-focus ink-dim inline-flex min-h-11 items-center gap-2 rounded-pill border-quiet px-4 type-button-sm no-underline',
+                    'max-md:min-h-[64px] max-md:w-full max-md:flex-col max-md:justify-center max-md:gap-1 max-md:rounded-control max-md:px-1 max-md:text-center max-md:text-[12px] max-md:leading-tight',
                     current ? 'border-outline bg-inverse text-inverse' : 'border-control bg-surface text-primary',
                   )}
                 >

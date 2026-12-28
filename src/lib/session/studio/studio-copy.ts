@@ -43,6 +43,19 @@ export type StudioCopy = {
     tipsDismiss: string;
     cannotLeave: string;
   };
+  /** Studio on a phone. */
+  compact: {
+    resume: string;
+    published: (count: number, formatted: string, total: string) => string;
+    progress: string;
+    toWork: string;
+    toChapters: string;
+    details: string;
+    dash: string;
+    publish: string;
+    filter: string;
+    moreExport: string;
+  };
   manuscript: {
     title: string;
     open: string;
@@ -113,6 +126,7 @@ export type StudioCopy = {
     trashTitle: string;
     trashBody: string;
     trashConfirm: string;
+    trashFailed: string;
     publishedLive: string;
     publishedUnchanged: string;
     openFailed: string;
@@ -398,6 +412,18 @@ const es: StudioCopy = {
     tipsDismiss: 'Entendido',
     cannotLeave: 'Primero resuelve los cambios sin guardar de este capítulo.',
   },
+  compact: {
+    resume: 'Seguir escribiendo',
+    published: (count, n, total) => (count === 1 ? `1 de ${total} publicado` : `${n} de ${total} publicados`),
+    progress: 'Progreso y metas',
+    toWork: 'Volver a la obra',
+    toChapters: 'Volver a los capítulos',
+    details: 'Estado y sinopsis',
+    dash: 'Insertar raya de diálogo',
+    publish: 'Publicar',
+    filter: 'Buscar y filtrar',
+    moreExport: 'Exportar tu obra',
+  },
   manuscript: {
     title: 'Manuscrito',
     open: 'Capítulos',
@@ -469,6 +495,7 @@ const es: StudioCopy = {
     trashTitle: '¿Mover este capítulo a la papelera?',
     trashBody: 'Nunca se publicó. Podrás recuperarlo durante 30 días.',
     trashConfirm: 'Mover a la papelera',
+    trashFailed: 'No pudimos mover el capítulo a la papelera. Inténtalo de nuevo.',
     publishedLive: 'Este capítulo está publicado.',
     publishedUnchanged: 'Tu versión publicada no cambiará hasta que confirmes.',
     openFailed: 'No pudimos abrir este capítulo.',
@@ -772,6 +799,18 @@ const en: StudioCopy = {
     tipsDismiss: 'Got it',
     cannotLeave: 'First resolve the unsaved changes in this chapter.',
   },
+  compact: {
+    resume: 'Keep writing',
+    published: (_count, n, total) => `${n} of ${total} published`,
+    progress: 'Progress and goals',
+    toWork: 'Back to the work',
+    toChapters: 'Back to chapters',
+    details: 'Status and synopsis',
+    dash: 'Insert a dash',
+    publish: 'Publish',
+    filter: 'Search and filter',
+    moreExport: 'Export your work',
+  },
   manuscript: {
     title: 'Manuscript',
     open: 'Chapters',
@@ -843,6 +882,7 @@ const en: StudioCopy = {
     trashTitle: 'Move this chapter to the trash?',
     trashBody: 'It was never published. You can recover it for 30 days.',
     trashConfirm: 'Move to trash',
+    trashFailed: "We couldn't move the chapter to the trash. Try again.",
     publishedLive: 'This chapter is published.',
     publishedUnchanged: "Your published version won't change until you confirm.",
     openFailed: "We couldn't open this chapter.",
@@ -1146,6 +1186,18 @@ const pt: StudioCopy = {
     tipsDismiss: 'Entendi',
     cannotLeave: 'Primeiro resolva as alterações não salvas deste capítulo.',
   },
+  compact: {
+    resume: 'Continuar escrevendo',
+    published: (count, n, total) => (count === 1 ? `1 de ${total} publicado` : `${n} de ${total} publicados`),
+    progress: 'Progresso e metas',
+    toWork: 'Voltar à obra',
+    toChapters: 'Voltar aos capítulos',
+    details: 'Status e sinopse',
+    dash: 'Inserir travessão de diálogo',
+    publish: 'Publicar',
+    filter: 'Buscar e filtrar',
+    moreExport: 'Exportar sua obra',
+  },
   manuscript: {
     title: 'Manuscrito',
     open: 'Capítulos',
@@ -1217,6 +1269,7 @@ const pt: StudioCopy = {
     trashTitle: 'Mover este capítulo para a lixeira?',
     trashBody: 'Ele nunca foi publicado. Você pode recuperá-lo por 30 dias.',
     trashConfirm: 'Mover para a lixeira',
+    trashFailed: 'Não conseguimos mover o capítulo para a lixeira. Tente de novo.',
     publishedLive: 'Este capítulo está publicado.',
     publishedUnchanged: 'Sua versão publicada não muda até você confirmar.',
     openFailed: 'Não conseguimos abrir este capítulo.',

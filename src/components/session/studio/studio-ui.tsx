@@ -15,8 +15,10 @@ import { CloseIcon } from '@/components/ink/icons';
 import { InkButton } from '@/components/ink/ink-button';
 import { InkDialog } from '@/components/ink/ink-dialog';
 
+import { useCompact, useFieldInSight, useScrollLock } from './compact';
+
 // Studio building blocks on top of the Ink system: a side sheet (drawer on
-// desktop, full screen on phones), labelled fields with live rune counters,
+// desktop, from the bottom on phones), labelled fields with live rune counters,
 // tag input, segmented choice and icon buttons. Utility surfaces stay clear and
 // functional; the literary atmosphere belongs to the manuscript itself.
 
@@ -67,8 +69,9 @@ export function StudioIconButton({
 
 /**
  * A modal side sheet built on <dialog>: focus trap, Escape and focus return
- * come from the platform. Right-anchored on wide screens, full screen on
- * phones. [onClose] may refuse (return false) to protect unsaved edits.
+ * come from the platform. Right-anchored on wide screens; on phones it rises
+ * from the bottom, as tall as its content, and stays above the keyboard.
+ * [onClose] may refuse (return false) to protect unsaved edits.
  */
 export function StudioSheet({
   open,
@@ -99,6 +102,9 @@ export function StudioSheet({
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
+  const compact = useCompact();
+  useScrollLock(open && compact);
+  useFieldInSight(ref, open && compact);
   return (
     <dialog
       ref={ref}
@@ -112,14 +118,17 @@ export function StudioSheet({
         if (event.target === ref.current) onClose();
       }}
       className={cx(
-        'm-0 h-dvh max-h-dvh w-full max-w-full bg-elevated p-0 text-primary backdrop:bg-[var(--ink-overlay-scrim)]',
-        'sm:ml-auto sm:border-l-2 sm:border-outline sm:ink-shadow-lift',
-        wide ? 'sm:max-w-[720px]' : 'sm:max-w-[480px]',
+        // On a phone it hangs from the bottom edge of what the keyboard leaves in
+        // sight; the solid shadow carries it on behind the browser's floating bars.
+        'compact:top-[calc(var(--vv-top,0px)+var(--vv-height,100dvh))] compact:bottom-auto compact:ml-0 compact:h-fit compact:max-h-[calc(var(--vv-height,100dvh)-var(--studio-sheet-gap,28px))] compact:max-w-full compact:-translate-y-full compact:overflow-hidden compact:rounded-t-modal compact:border-t-2 compact:border-l-0 compact:shadow-[0_40px_0_0_var(--ink-bg-elevated),0_80px_0_0_var(--ink-bg-elevated),0_120px_0_0_var(--ink-bg-elevated)]',
+        'm-0 ml-auto h-dvh max-h-dvh w-full border-l-2 border-outline bg-elevated p-0 text-primary ink-shadow-lift backdrop:bg-[var(--ink-overlay-scrim)]',
+        wide ? 'max-w-[720px]' : 'max-w-[480px]',
       )}
     >
       {open ? (
-        <div className="flex h-full flex-col">
-          <header className="flex items-start gap-3 border-b border-divider px-5 py-3">
+        // No percentage height on a phone: inside a sheet as tall as its content Safari resolves it to zero.
+        <div className="flex h-full flex-col compact:h-auto compact:max-h-[inherit]">
+          <header data-studio-bar="" className="flex items-start gap-3 border-b border-divider px-5 py-3">
             <div className="min-w-0 flex-1 pt-2">
               <h2 id={titleId} className="type-title-section text-[22px] break-words text-primary">
                 {title}
@@ -134,9 +143,9 @@ export function StudioSheet({
               <CloseIcon size={20} />
             </StudioIconButton>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 compact:flex-auto compact:pb-6">{children}</div>
           {footer ? (
-            <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-divider px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <footer data-studio-bar="" className="flex flex-wrap items-center justify-end gap-2 border-t max-sm:flex-wrap-reverse max-sm:[&>button]:grow max-sm:[&>button]:px-4 max-sm:[&>button]:text-[17px] border-divider px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               {footer}
             </footer>
           ) : null}
@@ -487,7 +496,7 @@ export function StudioToast({ message, onDone }: { message: string | null; onDon
     return () => clearTimeout(timer);
   }, [message, onDone]);
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 compact:bottom-[calc(var(--vv-bottom,0px)+76px)]">
       {message ? (
         <p className="pointer-events-auto max-w-[520px] rounded-card border-brand border-outline bg-inverse px-4 py-3 type-body-sm text-inverse ink-shadow-lift-sm">
           {message}

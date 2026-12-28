@@ -123,7 +123,7 @@ export function WritingCalendar({
           aria-colcount={calendar.weeks.length}
           onKeyDown={onKeyDown}
           onMouseLeave={() => setCaption('')}
-          className="border-separate border-spacing-[3px]"
+          className="w-max border-separate border-spacing-[3px]"
         >
           <thead aria-hidden="true">
             <tr>
@@ -148,7 +148,7 @@ export function WritingCalendar({
                   </th>
                   {calendar.weeks.map((week, col) => {
                     const cell = week[row];
-                    if (cell.future) return <td key={cell.date} aria-hidden="true" className="size-[13px] p-0" />;
+                    if (cell.future) return <td key={cell.date} aria-hidden="true" className="size-[13px] min-w-[13px] p-0" />;
                     const text = cellText(cell);
                     return (
                       <td
@@ -164,7 +164,7 @@ export function WritingCalendar({
                           setCaption(text);
                         }}
                         onMouseEnter={() => setCaption(text)}
-                        className={cx('ink-focus size-[13px] rounded-[3px] border-hairline p-0', LEVEL_CLASS[cell.level])}
+                        className={cx('ink-focus size-[13px] min-w-[13px] rounded-[3px] border-hairline p-0', LEVEL_CLASS[cell.level])}
                       />
                     );
                   })}
@@ -181,7 +181,7 @@ export function WritingCalendar({
       </p>
 
       <div role="group" aria-label={copy.legend} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="type-caption text-secondary">{copy.less}</span>
+        <span className="type-caption text-secondary max-sm:hidden">{copy.less}</span>
         <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
           {copy.levels.map((text, level) => (
             <li key={text} className="inline-flex items-center gap-1.5">
@@ -190,7 +190,7 @@ export function WritingCalendar({
             </li>
           ))}
         </ul>
-        <span className="type-caption text-secondary">{copy.more}</span>
+        <span className="type-caption text-secondary max-sm:hidden">{copy.more}</span>
       </div>
 
       <div className="flex flex-col items-start gap-2">

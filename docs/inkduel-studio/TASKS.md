@@ -28,3 +28,21 @@ PRD codes in brackets. Update after every verifiable block.
 | V2 | Pre-merge review: overview cache per account, recovery clear on account change, import/export + network QA, Flutter compatibility replay (RELEASE.md) | both | V1 | done |
 | P1 | «Fondo» in «Aa»: Claro, Sepia, Noche for the whole Studio page (D12) | web | V2 | done |
 | P2 | Progreso trimmed for «Progreso de escritura»: streak + daily goal move to the profile; shared calendar (D6 update) | web | W7 | done |
+| P3 | Studio on a phone: work home + tab bar, full-screen page above the keyboard, filters behind a button (D13) | web | P2 | done |
+
+## Known minor issues (P3, Studio on a phone)
+
+None loses text. Left out of landing#35 on purpose; take them one by one.
+
+| # | Where | What happens | Origin |
+|---|---|---|---|
+| K1 | Android Chrome | Closing «Notas» with the system Back closed the page too. Seen twice during QA, cause unknown; 60 rounds in a row on the emulator did not reproduce it. | unknown |
+| K2 | Phone, offline | With unsaved text, `useLeaveGuard` cancels the system Back to save first, and says nothing. The in-app arrow does show a message. A later Back leaves, and the text is offered for recovery. | before P3 |
+| K3 | Desktop | An empty work does not offer the trash or import. | before P3 |
+| K4 | Desktop | Back can reopen the review through `?area=publish&doc=`. Phones no longer do. | before P3 |
+| K5 | Narrow phones | The save label is cut: «Guardado en este dispositivo · Pen…». | P3 |
+| K6 | Phone menu «⋯» | Tapping outside closes it and the tap also reaches the page (it moves the caret). | P3 |
+| K7 | iPhone, on its side | Safari keeps the side margins grey after a sheet closes. | P3 |
+
+Not checked by hand yet: forms in Universo on a phone on its side with the
+keyboard up (same sheet as «Notas»), and confirming a publication on its side.

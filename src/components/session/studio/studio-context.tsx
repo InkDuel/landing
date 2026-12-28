@@ -40,6 +40,10 @@ export type StudioContextValue = {
   store: StudioStore;
   area: StudioArea;
   docId: string | null;
+  /** A phone: the work and the page are two separate places (compact.tsx). */
+  compact: boolean;
+  /** A new chapter is being created and opened (doc=new). */
+  opening: boolean;
   /** Saves the editor first; false when the author must stay. tab/item address Universe and Plan. */
   goTo: (area: StudioArea, docId?: string | null, extra?: { tab?: string; item?: string }) => Promise<boolean>;
   refresh: () => Promise<void>;
@@ -48,7 +52,9 @@ export type StudioContextValue = {
   registerEditor: (handle: EditorHandle | null) => void;
   editor: () => EditorHandle | null;
   /** Opens (creating if needed) the draft of a manuscript entry. */
-  openEntry: (entry: ManuscriptEntry) => Promise<boolean>;
+  openEntry: (entry: ManuscriptEntry, options?: { atEnd?: boolean }) => Promise<boolean>;
+  /** Whether the chapter being opened should start at its last line (read once). */
+  takeOpenAtEnd: () => boolean;
   /** Creates a new private chapter draft and (unless open=false) opens it. */
   createChapter: (input?: { title?: string; body?: string; source?: 'edit' | 'import' | 'split'; open?: boolean; id?: string }) => Promise<string | null>;
   toast: (message: string) => void;
@@ -71,6 +77,16 @@ export function entryTitle(entry: ManuscriptEntry, labels: { chapter: (n: number
   const title = entry.draft?.title ?? entry.chapterTitle;
   if (title.trim()) return title;
   return entry.chapterId ? labels.chapter(entry.orderIndex) : labels.untitled;
+}
+
+/** The chapter to go back to: the last one open, else the newest unpublished draft, else the last chapter. */
+export function resumeEntry(overview: StudioOverview): ManuscriptEntry | undefined {
+  const { manuscript, settings } = overview;
+  return (
+    manuscript.find((e) => e.id === settings.lastDraftId) ??
+    manuscript.find((e) => e.draft && !e.published) ??
+    manuscript[manuscript.length - 1]
+  );
 }
 
 export function entryWords(entry: ManuscriptEntry): number {

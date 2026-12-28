@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { cx } from '@/components/ink/cx';
-import { CheckIcon, WarningIcon } from '@/components/ink/icons';
+import { CheckIcon, ChevronDownIcon, WarningIcon } from '@/components/ink/icons';
 import { InkButton } from '@/components/ink/ink-button';
 import { InkChip } from '@/components/ink/ink-chip';
 import { InkInlineBanner } from '@/components/ink/ink-inline-banner';
@@ -232,7 +232,7 @@ function ReviewSheet({ review, onClose, onPublished }: { review: Review | null; 
 
 export function PublishArea() {
   const studio = useStudio();
-  const { overview, locale, workId, docId } = studio;
+  const { overview, locale, workId, docId, compact } = studio;
   const copy = STUDIO_COPY[locale];
   const p = copy.publish;
   const fmt = (n: number) => n.toLocaleString(INTL_LOCALE[locale]);
@@ -242,6 +242,8 @@ export function PublishArea() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const openedFor = useRef<string | null>(null);
+  // The review was asked for from the page: cancelling it goes back there.
+  const fromPage = useRef(false);
 
   const openReview = useCallback(
     async (entry: ManuscriptEntry) => {
@@ -281,8 +283,12 @@ export function PublishArea() {
     const entry = overview.manuscript.find((e) => e.id === docId);
     if (!entry) return;
     openedFor.current = docId;
+    fromPage.current = compact;
     void openReview(entry);
-  }, [docId, overview.manuscript, openReview]);
+    // On a phone the address keeps the section and forgets the errand: coming
+    // back to it later must not open the review again.
+    if (compact) void studio.goTo('publish', null);
+  }, [docId, compact, overview.manuscript, openReview, studio]);
 
   async function mutateWork(action: () => Promise<unknown>) {
     if (busy) return false;
@@ -302,8 +308,39 @@ export function PublishArea() {
   const labels = { chapter: copy.manuscript.chapterLabel, untitled: copy.manuscript.untitledDraft };
   const work = overview.work;
 
+  const workSection = (
+    <section aria-labelledby="publish-work" className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="publish-work" className="type-title-section text-primary">
+          {p.workTitle}
+        </h2>
+        {work.moderationState !== 'active' ? <span className="type-caption text-danger">{p.moderationHidden}</span> : null}
+      </div>
+      <p className="type-body-sm text-secondary">{p.workIntro}</p>
+      <WorkPublishPanel
+        work={{
+          id: work.id,
+          title: work.title,
+          published: work.published,
+          isGalleryEligible: work.isGalleryEligible,
+          moderationState: work.moderationState,
+          publishedChapterCount: work.publishedChapterCount,
+        }}
+        busy={busy}
+        mutate={mutateWork}
+      />
+      {work.isGalleryEligible ? (
+        <Link href={`/work/${encodeURIComponent(work.id)}`} className="ink-focus type-button-sm text-blue">
+          {p.readerLink}
+        </Link>
+      ) : null}
+    </section>
+  );
+
   return (
     <div className="flex flex-col gap-8 pb-10 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-12">
+      {/* On a phone, until the work is out, what it still needs comes first. */}
+      {compact && !work.published ? workSection : null}
       <div className="flex min-w-0 flex-col gap-4">
         <div>
           <h2 className="type-title-section text-primary">{p.chaptersTitle}</h2>
@@ -320,29 +357,42 @@ export function PublishArea() {
             // The number a new chapter would take is shown in its review, where
             // it is exact; in the list every unpublished draft just says so.
             const state = entry.published ? (pending ? p.pendingChanges : p.upToDate) : p.neverPublished;
+            const title = entryTitle(entry, labels);
+            // Nothing to decide when readers already have this very text.
+            const publishable = !entry.published || pending || entry.publishedChanged;
             return (
-              <li key={entry.id} className="flex flex-col gap-2 border-t border-divider py-4 first:border-t-0 sm:flex-row sm:items-center sm:justify-between">
+              <li key={entry.id} className="flex items-center justify-between gap-3 border-t border-divider py-4 first:border-t-0">
                 <div className="min-w-0">
                   <p className="type-label text-[11px] text-secondary">{entry.chapterId ? copy.manuscript.chapterLabel(entry.orderIndex) : copy.manuscript.newDraftLabel}</p>
-                  <p className="font-literary text-[19px] leading-[1.25] font-semibold break-words text-primary">{entryTitle(entry, labels)}</p>
+                  <p className="font-literary text-[19px] leading-[1.25] font-semibold break-words text-primary">{title}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-2 type-caption text-secondary">
                     <InkChip tone={entry.published ? (pending ? 'draw' : 'success') : 'muted'}>{state}</InkChip>
-                    <span className={cx('tabular-nums', tooLong && 'text-warning')}>
-                      {fmt(chars)} / {fmt(overview.limits.publishBody)}
-                    </span>
+                    {/* The limit only matters near the limit. */}
+                    {chars > overview.limits.publishBody * 0.8 ? (
+                      <span className={cx('tabular-nums', tooLong && 'text-warning')}>
+                        {fmt(chars)} / {fmt(overview.limits.publishBody)}
+                      </span>
+                    ) : null}
                     {entry.publishedChanged ? <span className="text-warning">{copy.manuscript.changedElsewhere}</span> : null}
                   </p>
                   {tooLong ? <p className="mt-1 type-caption text-warning">{p.blockedTooLong(fmt(overview.limits.publishBody))}</p> : null}
                 </div>
-                <InkButton
-                  variant="secondary"
-                  fullWidth={false}
-                  busy={loading === entry.id}
-                  disabled={loading !== null}
-                  onClick={() => void openReview(entry)}
-                >
-                  {p.review}
-                </InkButton>
+                {publishable ? (
+                  <InkButton
+                    variant="secondary"
+                    fullWidth={false}
+                    busy={loading === entry.id}
+                    disabled={loading !== null}
+                    aria-label={`${p.review}: ${title}`}
+                    className="shrink-0 max-md:min-h-11 max-md:px-3.5 max-md:py-1.5 max-md:text-[15px]"
+                    onClick={() => {
+                      fromPage.current = false;
+                      void openReview(entry);
+                    }}
+                  >
+                    {compact ? copy.compact.publish : p.review}
+                  </InkButton>
+                ) : null}
               </li>
             );
           })}
@@ -350,42 +400,29 @@ export function PublishArea() {
       </div>
 
       <aside className="flex flex-col gap-6 lg:sticky lg:top-6">
-        <section aria-labelledby="publish-work" className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="publish-work" className="type-title-section text-primary">
-              {p.workTitle}
-            </h2>
-            <span className={cx('type-caption', work.moderationState === 'active' ? 'text-tertiary' : 'text-danger')}>
-              {work.moderationState === 'active' ? p.moderationActive : p.moderationHidden}
-            </span>
-          </div>
-          <p className="type-body-sm text-secondary">{p.workIntro}</p>
-          <WorkPublishPanel
-            work={{
-              id: work.id,
-              title: work.title,
-              published: work.published,
-              isGalleryEligible: work.isGalleryEligible,
-              moderationState: work.moderationState,
-              publishedChapterCount: work.publishedChapterCount,
-            }}
-            busy={busy}
-            mutate={mutateWork}
-          />
-          {work.isGalleryEligible ? (
-            <Link href={`/work/${encodeURIComponent(work.id)}`} className="ink-focus type-button-sm text-blue">
-              {p.readerLink}
-            </Link>
-          ) : null}
-        </section>
-        <StudioExportPanel workId={workId} editor={studio.editor} />
+        {compact && !work.published ? null : workSection}
+        {compact ? (
+          <details className="group rounded-card border-quiet border-divider bg-surface">
+            <summary className="ink-focus flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 rounded-card px-4 type-body-strong text-[15px] text-primary [&::-webkit-details-marker]:hidden">
+              {copy.compact.moreExport}
+              <ChevronDownIcon size={20} className="shrink-0 text-secondary transition-transform group-open:rotate-180" />
+            </summary>
+            <StudioExportPanel workId={workId} editor={studio.editor} className="border-0 pt-0" />
+          </details>
+        ) : (
+          <StudioExportPanel workId={workId} editor={studio.editor} />
+        )}
       </aside>
 
       {review ? (
         <ReviewSheet
           review={review}
-          onClose={() => setReview(null)}
+          onClose={() => {
+            setReview(null);
+            if (fromPage.current) void studio.goTo('write', review.entry.id);
+          }}
           onPublished={(message) => {
+            fromPage.current = false;
             setReview(null);
             setNotice(message);
           }}
