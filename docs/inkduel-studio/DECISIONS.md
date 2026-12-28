@@ -161,6 +161,15 @@ offline mode, AI of any kind.
   and Publicar (Progreso opens from the chapters). **The page**: an open
   chapter takes the whole screen, sized to `visualViewport` so its bar sits
   above the keyboard; status and synopsis live in «⋯ › Estado y sinopsis».
+- History on a phone: leaving a chapter opened from the work, or cancelling a
+  review asked for from the page, goes back instead of adding an entry, and the
+  address of Publicar forgets which chapter it was asked to review. Back never
+  opens a review again.
+- An empty work keeps Progreso, Importar and Papelera; a chapter that is not
+  there (`?doc=` of a trashed one) shows the work, with its header and tabs.
+- Sheets and menus follow `compact`, never the width alone: a phone on its side
+  is wider than 767 px. There, with the keyboard up (under 200 px left), the
+  bars step aside (`data-studio-tight`) so the text can be read while typing.
 - On a phone the work never opens a chapter by itself, and opening one with
   text does not raise the keyboard. «Seguir escribiendo» lands at the end.
 - Lists start with their first item: search and filters sit behind one button

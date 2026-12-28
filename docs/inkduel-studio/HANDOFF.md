@@ -5,10 +5,11 @@
   (P2, D6 update); the streak, daily goal and full calendar live in the
   profile's «Tu escritura». Not merged or deployed.
 - **2026-12-26:** branch `web/studio-mobile` redesigns Studio for phones (P3,
-  D13). Checked in headless Chrome and in Safari on the iPhone simulator (with
-  its keyboard) against local emulators; Android with its real keyboard is
-  still to be checked by hand. Not merged or deployed. Vercel previews cannot
-  sign in (the Browser key only accepts inkduel.com origins).
+  D13). Checked against local emulators in headless Chrome, in Safari on the
+  iPhone simulator and in Chrome on the Android 17 emulator, with their
+  keyboards. Physical phones are still to be checked by hand. Not merged or
+  deployed. Vercel previews cannot sign in (the Browser key only accepts
+  inkduel.com origins).
 - **Overall state:** P0 implemented end to end (backend + web), reviewed
   independently, QA'd in a real browser against local emulators. PRs open for
   review; nothing merged, deployed or enabled.
